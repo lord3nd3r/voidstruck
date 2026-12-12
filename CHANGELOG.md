@@ -21,3 +21,13 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 **Why**
 Progress lived only in browser `localStorage`. Clearing site data, switching browsers or moving to another computer used to wipe the whole journey.
+
+### Async render-pipeline compilation & shader errors on screen
+
+**What changed**
+- All 24 render pipelines (7 surface/3D pipelines in `Kd`, 17 space/post/sprite pipelines in `ih`) now use `device.createRenderPipelineAsync` instead of the blocking `createRenderPipeline`.
+- Pipelines with no dependencies on each other are compiled together with `Promise.all`: the 8 space pipelines plus the whole 3D surface set, then shapes/warp/composite, bright/blur, and shipBake/halve. The renderer factories `ih` and `Kd` are now `async`, and startup awaits them.
+- A new helper, `vsPipe(device, descriptor, modules)`, wraps each compile. If a pipeline fails, it collects the shader's `getCompilationInfo()` error lines and throws a user-facing error. That error goes through the game's normal startup error path (`zr`) into the full-screen `#err` panel, for example *"Voidstruck could not build its graphics (descent): … · descent:123: …"*. The existing `console.error` shader logging is kept.
+
+**Why**
+Synchronous pipeline creation blocks the main thread while the driver compiles large WGSL shaders, which hurts startup. A broken shader or pipeline used to show only in the developer console and left a black canvas. Now the player sees what went wrong.
