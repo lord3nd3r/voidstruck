@@ -66,6 +66,16 @@ In the new version (`play/`) the ships are no longer only a look. Each class cha
 
 The ship picker on the title screen and in the pause menu shows each class's role under its name, a tooltip with its numbers, and a line describing the selected ship. The journey screen (`Q`) shows your ship class, and its jump range and hold figures include the class bonus. You can switch ships from the menu at any time, and the stats follow the ship you fly. Saves are unchanged: the class is part of your settings, as before. Cargo already in the hold is never lost when you switch to a smaller hold; you just can't load more until there is room.
 
+## Wormhole slingshots (this fork)
+
+Fly into the corona of a black hole or a pulsar and its pull can throw you across space. The throw comes when the ship's heat reaches **50%**. In the new version you can see it coming, and it pays:
+
+- **Warp warning.** Inside the pull, a **WARP FIELD** gauge appears on the HUD, showing how close you are to the slingshot (heat ÷ 50%), and the screen edges glow violet as it fills. At **70% charge** (35% heat) it turns pink and pulses, a triple chime plays, and the warning reads **WARP IMMINENT · pull away now or ride it**. The earlier CAUTION and WARNING lines still show before that.
+- **Logged on the galaxy map.** Every slingshot is drawn as a dashed violet arc with an arrowhead, from the star that threw you to the star where you came out, with a ring at the origin. The newest arc is the brightest. The map key has a **wormhole slingshot** entry, the map title shows how many you have logged, and the star info reads "reached by slingshot" or "slingshot origin". The journey screen (`Q`) lists your slingshots and the longest one. The log is saved with your journey (the last 40).
+- **Bonus anomaly data.** Each slingshot adds scans to sell: 1 common reading, plus 1 for every 30 ly thrown, up to 4 in all. The first slingshot out of any given star also gives **1 rare reading**. The "Thrown clear" message shows the distance and what you earned. Sell the data at any station, like other scans.
+
+Older saves load as they are, with an empty slingshot log.
+
 ## How it was made
 
 This is about the original. Voidstruck is one HTML file of 299 kB (about 114 kB compressed). It uses no game engine, no libraries and no asset files: there are no images, models or sound files to load, because there aren't any. Everything is computed while you play.

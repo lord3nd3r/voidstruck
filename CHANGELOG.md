@@ -4,6 +4,28 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Wormhole visual cues, slingshot log & bonus anomaly data
+
+**What changed**
+- **Warp warning before the 50% trigger in `H1()`.**
+  - A new rules helper, `vsWormNear`, fires a one-shot `wormNear` event when the ship is inside a black hole's or pulsar's pull and its heat reaches 70% of the trigger (`VS_WARP_WARN` × `xo` = 35% heat). It re-arms when you leave the pull.
+  - The event plays a new rising triple chime.
+  - A new HUD overlay (`#vswarp`, drawn by `vsWarpCue`) shows a **WARP FIELD** charge bar (heat ÷ 50%), with a violet edge glow that grows with the charge. At 70% it switches to a pulsing pink **WARP IMMINENT** state.
+  - The existing per-frame toast gains a third level: CAUTION, then WARNING, then **WARP IMMINENT · pull away now or ride it**.
+- **Slingshot log.**
+  - On a wormhole arrival (`G1`, `wormArrive`), `vsSling` records the origin and destination star ids and positions, the kind of star that threw you (stored on the jump as `wvia`), the distance and the reward in `log.slings`, keeping the newest 40.
+  - The galaxy map draws each slingshot as a dashed violet arc with an arrowhead and an origin ring (`vsDrawSlings`). The newest arc is the brightest.
+  - The map key has a "wormhole slingshot" entry, and the map title shows the count. Star info adds "reached by slingshot" or "slingshot origin".
+  - The journey screen adds a "Wormhole slingshots" row with the longest throw.
+- **Bonus anomaly data** (`vsSlingReward`). Each slingshot adds 1 + ⌊distance ÷ 30 ly⌋ common readings (at most 4) to the scans you can sell. The first slingshot out of each star adds 1 rare reading. Throwing yourself from the same star again pays only the common readings. The "Thrown clear" toast now shows the distance and the payout.
+
+**Save compatibility**
+- `log.slings` is a new, optional field in the save. Saves without it (all older saves and backups) load with an empty log. The journey validator does not require it.
+- On load, `vsSlingsLoad` cleans each entry: non-finite coordinates, bad ids and non-object entries are dropped, `via` and the reward fields are clamped, and only the last 40 are kept. A damaged log can therefore never make a save fail to load.
+
+**Why**
+The wormhole throw came as a surprise teleport, and the old CAUTION/WARNING toast was easy to miss. Now it is easy to see coming, it leaves a record, and taking the risk pays off.
+
 ### Real mechanical stats for ship classes
 
 **What changed**
