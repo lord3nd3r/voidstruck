@@ -41,7 +41,7 @@ Every picture is the game as it runs: nothing is drawn by hand.
 - **A procedural galaxy.** Every star, planet, moon and name is worked out from a seed as you arrive. Yellow suns, red dwarfs, pulsars, white dwarfs and black holes, each with its own look and its own music.
 - **Space flight.** Steer with the mouse, refuel in the glow of a star without burning up, cruise between worlds, and jump from system to system on a galaxy map.
 - **Planets you can land on.** Fly down through the clouds of rocky, desert, ocean, ice, lava, toxic, crystal and living worlds, set the ship down, step out and walk. Plants, animals, weather, day and night.
-- **Something to do there.** Scan worlds, mine deposits, build bases that earn while you travel, and trade at stations for a longer jump, a bigger tank, a tougher hull and more hold. Some systems hold raiders: fight, or run.
+- **Something to do there.** Scan worlds, mine deposits, build bases that earn while you travel (more on richer worlds), and trade at stations for a longer jump, a bigger tank, a tougher hull and more hold. Some systems hold raiders: fight, or run.
 - **A story with three endings.** Messages from home catch up with you on the way, and three tasks (time shards kept by pulsars, black holes to measure, bases to leave behind) decide what you find when you land on Earth.
 - **Sol as it is.** The planets in their real colours, and Earth with her continents and city lights.
 - **A written soundtrack.** Ten pieces and every sound effect are synthesised in the browser.
@@ -75,6 +75,30 @@ Fly into the corona of a black hole or a pulsar and its pull can throw you acros
 - **Bonus anomaly data.** Each slingshot adds scans to sell: 1 common reading, plus 1 for every 30 ly thrown, up to 4 in all. The first slingshot out of any given star also gives **1 rare reading**. The "Thrown clear" message shows the distance and what you earned. Sell the data at any station, like other scans.
 
 Older saves load as they are, with an empty slingshot log.
+
+## Biome-tied bases and deeper cities (this fork)
+
+**Bases pay by what they mine.** A mining base no longer earns a flat 40 cr a jump. It earns by the goods its world produces, the same goods table the stations trade:
+
+| World | Goods | Per jump |
+|---|---|---|
+| Ocean, ice | Water | 28 cr |
+| Living | Food | 34 cr |
+| Rocky, lava, any moon | Ore | 40 cr |
+| Toxic, desert | Chemicals | 58 cr |
+| Crystal | Crystal | 92 cr |
+
+The rate is ⌊20 + 0.4 × the goods price⌉, so Ore stays at the old 40 cr. Gas (48 cr) has no landable world. You can still have five bases, but where you build them now matters. The landing hint shows a world's rate before you build ("Press [B] to build a base here: Crystal, 92 cr a jump"). The build message names the goods and the rate, and the HUD, the journey screen (`Q`, with a per-base breakdown) and the arrival message all show the real total. Bases in older saves are read from their world when the save loads, so they pay their biome rate from then on.
+
+**Earth's cities have districts.** Each city block now belongs to one of five districts, with its own silhouettes, heights and window patterns:
+
+- **Core** (the centre): taller set-back spires, slab towers and twin towers.
+- **Residential**: lower octagonal and stepped blocks.
+- **Commercial**: twin towers on podiums, with wide ribbon windows.
+- **Old town**: the original v1.8 mix.
+- **Spire quarter**: needle spires with tight vertical window strips.
+
+Two new tower shapes, the set-back spire and the twin tower, are built for all three distance levels (near, `blockfar` and `blockfarthest`), so a building keeps its shape from the horizon to the street. The number of buildings is the same, and the shaders are unchanged.
 
 ## How it was made
 

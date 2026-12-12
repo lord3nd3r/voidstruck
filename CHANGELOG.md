@@ -4,6 +4,44 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Biome-tied base payouts & city districts
+
+**What changed: bases**
+- Base payouts follow the base world's goods instead of the flat `pn = 40` cr per base per jump. The new tables are `VS_BASE_GOODS` and `VS_BASE_RATE`, and each rate is ⌊20 + 0.4 × the goods price⌉:
+
+  | Goods (worlds) | Water (ocean, ice) | Food (living) | Ore (rocky, lava, moons) | Gas (none landable) | Chemicals (toxic, desert) | Crystal |
+  |---|---|---|---|---|---|---|
+  | cr per jump | 28 | 34 | 40 | 48 | 58 | 92 |
+
+- A base record is now `[x, z, jumps, goods]`. The goods index comes from the same `ec()` mapping that mining uses, and it is set when the base is built.
+- The jump payout (`p1`) uses `vsBasePay(bases, Hs)`, which sums the rates of up to five bases.
+- **UI:**
+  - The HUD credits line ("+N a jump") and the arrival message show the biome total.
+  - The journey screen (`Q`) adds a per-base breakdown, for example "Crystal 92 · Water 28".
+  - The build message names the goods and the rate.
+  - The landBase and buildBase quest hints show a world's rate before you build.
+
+**What changed: cities**
+- Each block cell gets a district from `vsDistrict`: the core (within 2.3 cells of the centre), then four sectors at a seed-rotated angle: residential, commercial, old town and spire quarter.
+- `vsDl` wraps the original `Dl`. It keeps the same occupancy and streets, and only changes each district's shape set, height band (core +1, residential −1) and footprint scale. Placement and walking collision both use it, so what you see and what you bump into always match.
+- **Two new silhouettes** are added to `hr()` for every distance level (near `block`, `blockfar` and `blockfarthest`):
+  - **Set-back spire** (shape 3): three tapering tiers with a needle crown.
+  - **Twin tower** (shape 4): a podium, a main tower and a 72% height partner.
+- The block meshes per level go from 4 heights × 3 shapes to 4 × 5. The mesh index is `v*5+shape`.
+- **Window facades (`Mn = 2`):** spires get narrow vertical window strips (about 2.3 units per bay instead of 3.4). Twin towers get wide ribbon glazing: about 7 units per bay, tall openings and thin mullions. The other shapes keep their facades.
+
+**Performance & shaders**
+- The number of building instances is unchanged. Only the cell's mesh choice differs, and each distance level adds up to 8 small draw groups.
+- City meshes are built once, when you land on Earth.
+- No WGSL was touched. The new silhouettes are plain geometry for the existing `things3d` pipeline.
+
+**Save compatibility**
+- The save loader accepts base records with 2, 3 or 4 numbers.
+- For older records, or a missing or invalid goods index, `vsBaseGoodOf` works out the goods from the base key (system id/planet/moon) through the galaxy generator. A moon, or a key that cannot be resolved, falls back to Ore (40 cr), the old flat rate, so no save fails to load. Older bases are re-rated from their world: a crystal base goes up to 92 cr, and an ocean base goes down to 28 cr.
+
+**Why**
+Every base paid the same 40 cr, so where you built did not matter. Earth's skyline repeated three silhouettes across the whole city. Now richer worlds are worth the trip, and the city reads as districts from orbit down to the street.
+
 ### Wormhole visual cues, slingshot log & bonus anomaly data
 
 **What changed**
