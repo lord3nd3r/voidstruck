@@ -1,9 +1,9 @@
 {
   "src/render/gpu/prelude.js": "80ef6db5c0e79d3d23fa807da5e636c6fa1ce9e9eeba4c2eca46cc7d565747cc",
   "src/render/space/shaders-bodies.js": "7eb6f4808f387585579dcee31f12cd78d72df032c4af48d2c6f1404bd963d094",
-  "src/render/surface/shaders.js": "e10f001df79141133b23c0abd9ec05ac84aabfb1475c26364243947574fa19c9",
+  "src/render/surface/shaders.js": "23000b09a5b4b69da4a29848b5a1c68d8974fa60b32faf17d717a06de19b268e",
   "src/render/space/shaders-sky.js": "cfe33214120eff80739e59da941d029c7646bef3a042a908a4dc772d21afffa3",
-  "src/render/post/shaders-bloom.js": "cdf981bc5c59c94e42d713b391bd754ea53addf037baea542702284b5db5a3af",
+  "src/render/post/shaders-bloom.js": "fc90f9b875c60838c2b7288edbe9e1fc00ac63bdb91a5342e67cd34c5ffdff89",
   "src/render/space/shaders-shapes.js": "331ec262c18ff08924a1077ce7c6027bcbedbdf927d514558e61fda43ddc7ef7",
   "src/render/post/shaders-warp.js": "869c14f39b44a59a1ed93026d7c97d2c5e87e5f33be46c62e29b17d93aa3e2be",
   "src/render/surface/renderer.js": "1313809a3eb4bfe88d8342088fe8a8270d085d178ecb10d2146b46fae7c62e55"

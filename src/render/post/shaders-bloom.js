@@ -47,7 +47,12 @@ var pd=g0+"@group(0)@binding(0)var src:texture_2d<f32>;@group(0)@binding(1)var s
         let headroom = 1. - knee;
         let mapped = knee + headroom * (1. - exp(-(peak - knee) / headroom));
         c *= mapped / peak;
+        // Very bright coloured sources (sun glints, star cores, jump
+        // flashes) roll toward white instead of clipping to a flat,
+        // fully saturated colour; mild highlights keep their hue.
+        let spill = 1. - exp(-max(peak - 1., 0.) * .15);
+        c = mix(c, vec3f(mapped), spill * .85);
     }
-let q=uv-.5;c*=1.-dot(q,q)*.29;c+=vec3f(.35,.6,1.)*G.fx.y*G.fx.y*dot(q,q)*1.6;c+=vec3f(1.,.97,.92)*G.fx.w;c+=(hash21(floor(pos.xy))-.5)/255.;
+let q=uv-.5;c*=1.-dot(q,q)*.29;c+=vec3f(.35,.6,1.)*G.fx.y*G.fx.y*dot(q,q)*1.6;c=mix(c,vec3f(1.,.97,.92),clamp(G.fx.w,0.,1.));c+=(hash21(floor(pos.xy))-.5)/255.;
     return vec4f(c,1.);
 }`;

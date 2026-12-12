@@ -4,6 +4,16 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Lighting: fixed-camera highlight, sunset, star and jump-flash pass
+
+**Why:** At sunset the sea showed a hard, fully saturated orange-red smear under the sun (see the local 12-sunset capture). The microfacet sun glint could reach 14x the sun tint, and the hue-preserving highlight curve squeezed that into a flat orange block. The same curve also flattened star cores and other very bright coloured sources.
+
+**What changed**
+- **Sea glint (High/Ultra water):** the glint cap drops from 14 to 5, it fades to 40% as the sun reaches the horizon, its tint is 35% desaturated, and the wave roughness widens slightly at low sun. The sun path on the water now breaks up into a soft glitter trail instead of a solid smear.
+- **Highlight roll-off (final composite):** after the existing knee, highlights brighter than 1.0 now blend toward white (`spill = 1 - exp(-(peak-1)*0.15)`, up to 85%). Sun disks, glints, star cores and jump flashes keep a warm or cool tint without clipping to a flat colour. Mild highlights keep their hue.
+- **Jump flash:** now mixes toward warm white (clamped 0 to 1) instead of adding on top of the tone-mapped image, so it no longer clips harshly.
+- Shader lock refreshed for `src/render/surface/shaders.js` and `src/render/post/shaders-bloom.js`. All 24 shader modules compile cleanly in Chrome/WebGPU (Vulkan, integrated Radeon), and the title scene renders.
+
 ### Presentation, lighting, exploration and reliability pass (baseline)
 
 **Why:** A large batch of work from the development checklist (TODO.md) was sitting uncommitted. This entry records it as one baseline before the remaining checklist items land as separate commits.
