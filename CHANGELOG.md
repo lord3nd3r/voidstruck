@@ -4,6 +4,35 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Real mechanical stats for ship classes
+
+**What changed**
+- A new table, `VS_SHIP_STATS`, gives the five ships distinct baseline modifiers:
+
+  | Ship | Role | Thrust | Hold | Heat taken | Jump range |
+  |---|---|---|---|---|---|
+  | Kestrel | Balanced | ×1.00 | ×1.00 | ×1.00 | ×1.00 |
+  | Mule | Hauler | ×0.85 | ×1.50 | ×0.90 | ×0.95 |
+  | Lantern | Sun-diver | ×0.95 | ×0.875 | ×0.75 | ×1.00 |
+  | Moth | Racer | ×1.20 | ×0.75 | ×1.15 | ×1.05 |
+  | Dawn | Pathfinder (after reaching Earth) | ×1.10 | ×1.00 | ×0.85 | ×1.15 |
+
+- The modifiers sit on top of the existing upgrade tables (`y0`), at the same points the upgrades are read:
+  - **Thrust:** the engine factor in the flight step (`z1`), so acceleration, strafing and top speed all scale.
+  - **Heat:** the shield factor in the corona heat step (`_1`).
+  - **Jump range:** `Q0`, which already drives jump checks, fuel cost, the galaxy map's range ring and the jump readout.
+  - **Hold:** `J0` (rounded to whole units, at least 1), which already drives buying, mining, the station screen and the HUD.
+- The current class (`vsShipClass`) follows the ship chosen in settings. It is set when the ship picker is built or changed and on every frame, next to the existing `setShip` call.
+- **UI:** each ship button shows its role under its name and has a tooltip with its modifiers. A line under the picker describes the selected ship. The journey screen (`Q`) adds a "Ship: Name (Role)" row, and its jump range and hold rows now show the real figures, class bonus included.
+
+**Save compatibility**
+- The save format is unchanged. The ship index stays in settings, with the existing 0–3 clamp (0–4 once the game is won).
+- The journey validator now accepts cargo up to the largest hold any class can have (base hold × 1.5). A Mule's full hold can therefore never make a save fail to load. Every save that loaded before still loads.
+- Switching to a ship with a smaller hold keeps all the cargo you carry. You just can't load more until there is room.
+
+**Why**
+The ship picker was purely cosmetic. Now the choice is a real trade-off between hauling, sun-diving, speed and reach.
+
 ### Save export & import (backup / restore)
 
 **What changed**

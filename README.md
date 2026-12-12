@@ -45,7 +45,26 @@ Every picture is the game as it runs: nothing is drawn by hand.
 - **A story with three endings.** Messages from home catch up with you on the way, and three tasks (time shards kept by pulsars, black holes to measure, bases to leave behind) decide what you find when you land on Earth.
 - **Sol as it is.** The planets in their real colours, and Earth with her continents and city lights.
 - **A written soundtrack.** Ten pieces and every sound effect are synthesised in the browser.
-- **Four ships** to choose from, and a hardcore mode with one life.
+- **Four ships** to choose from (a fifth once you reach Earth), each with its own strengths, and a hardcore mode with one life.
+
+## Ship classes (this fork)
+
+In the new version (`play/`) the ships are no longer only a look. Each class changes four baseline stats, and the station upgrades stack on top of them:
+
+| Ship | Role | Thrust | Hold | Heat taken | Jump range | Base hold / range |
+|---|---|---|---|---|---|---|
+| **Kestrel** | Balanced | ±0% | ±0% | ±0% | ±0% | 8 units / 32 ly |
+| **Mule** | Hauler | −15% | +50% | −10% | −5% | 12 units / 30.4 ly |
+| **Lantern** | Sun-diver | −5% | −12.5% | −25% | ±0% | 7 units / 32 ly |
+| **Moth** | Racer | +20% | −25% | +15% | +5% | 6 units / 33.6 ly |
+| **Dawn** | Pathfinder (unlocked by reaching Earth) | +10% | ±0% | −15% | +15% | 8 units / 36.8 ly |
+
+- **Thrust** scales acceleration, strafing and top speed.
+- **Hold** scales cargo space, rounded to whole units.
+- **Heat taken** scales how fast a star's corona heats the hull while refuelling.
+- **Jump range** scales the longest jump. Since a jump's fuel cost is its distance divided by four times the range, a longer range also makes each jump cheaper.
+
+The ship picker on the title screen and in the pause menu shows each class's role under its name, a tooltip with its numbers, and a line describing the selected ship. The journey screen (`Q`) shows your ship class, and its jump range and hold figures include the class bonus. You can switch ships from the menu at any time, and the stats follow the ship you fly. Saves are unchanged: the class is part of your settings, as before. Cargo already in the hold is never lost when you switch to a smaller hold; you just can't load more until there is room.
 
 ## How it was made
 
