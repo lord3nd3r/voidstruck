@@ -4,6 +4,19 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Oceans: depth absorption, shelves, surf, grazing reflections and sea ice
+
+**Why:** Surface water used one flat tint with a light teal shelf overlay, a single foam term, and an ice edge that appeared only along ice-world shelves. Shallows, open ocean and abyss read as much the same colour, and grazing views reflected a plain sky.
+
+**What changed (surface, High and Ultra water)**
+- **Depth and shelves:** water colour now comes from per-channel absorption along the view path through the depth below sea level (red fades first, then green), so the seabed shows through clear turquoise shallows, the continental shelf turns teal, and deep water turns abyssal blue-indigo. Low sun angles and grazing views lengthen the path. Moonlit water follows the same absorption.
+- **Coast foam:** two frequencies of animated surf bands follow the shoreline depth contours and roll toward the beach, plus a pulsing swash line at the water's edge and around shallow rocks and headlands. Foam is broken up by spray noise, the finer band fades out first, and all surf fades by 420 to 660 m so it can't alias from altitude.
+- **Reflections:** Fresnel is capped at 0.86 so grazing water never turns into a pure mirror. At grazing angles the reflection picks up the horizon colour and a warm sunset glow in the sun's direction. This builds on the softened sun glint from the earlier lighting pass.
+- **Sea ice:** ice worlds, and the cold polar seas of temperate and jungle worlds, now get pack ice. Two-scale floe noise sets the floes, with more ice near coasts and shelves. Floes have crisp but filtered edges and faint pressure ridges up close, and a fractured brash or slush band sits between pack ice and open water. This replaces the old flat ice-edge tint.
+- **Low detail path:** shallow and deep tint by depth, and the reflection mix is capped the same way.
+- **From orbit:** shallow seas brighten slightly and deep ocean darkens toward blue (`shaders-bodies.js`).
+- Shader lock refreshed for `src/render/surface/shaders.js` and `src/render/space/shaders-bodies.js`. All 24 shader modules compile in Chrome/WebGPU with no warnings or validation errors.
+
 ### Lighting: interleaved-gradient dithering and edge-aware smoothing
 
 **Why:** Smooth gradients, such as the sky and road in the local 09-city-street capture, showed faint horizontal banding. The final pass only added one hash-noise tap at plus or minus half a step, which does not decorrelate 8-bit rounding. The optional edge filter also blended with pixels along an edge instead of across it, and it judged edges on raw HDR values, so one very bright source could blur its surroundings.

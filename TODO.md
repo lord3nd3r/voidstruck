@@ -37,7 +37,7 @@ Work locally on the playable build in `src/` and `play/`. Keep the single-file o
 
 - [x] Add atmosphere-dependent scattering, thin rims, warm terminators and smoother nightside falloff.
 - [x] Layer moving clouds, polar weather, vortices, storms, lightning and cloud shadows.
-- [ ] Improve ocean reflections, shelves, coast foam, deep water, shallows and ice boundaries.
+- [x] Improve ocean reflections, shelves, coast foam, deep water, shallows and ice boundaries.
 - [x] Distinguish nightsides with Earth settlements, lava fissures, luminous crystal and living biomes, toxic and gas giant storms, and ice auroras.
 - [ ] Generate ridged mountains, valleys, erosion, craters, canyons, dunes, strata, outcrops, arches and calderas. Verify orbit, terrain, collisions, placement and landing agree.
 - [x] Blend materials by height, slope, moisture, temperature, latitude and geology. Improve contact shadows and distant silhouettes.

@@ -49,6 +49,7 @@ let r=length(local);let px=fwidth(r);let toStar=normalize(G.lightPos-b.pos+vec2f
     lit+=sunset*vec3f(.24,.087,.02)+air*b.atmo.rgb*(.08+.19*band);
     let shelf=ss(.052,0.,abs(hh0-sea))*step(.02,sea)*step(sea,.97);
     lit+=vec3f(.06,.16,.16)*shelf*band;
+    if (wet) { lit*=mix(vec3f(1.04,1.1,1.07),vec3f(.62,.72,1.),clamp((sea-hh0)/.18,0.,1.)); }
     let polar=ss(.29,.43,abs(lat-.5));
     if (b.atmo.a>.01 && G.optics.x>0.) {
         let lights=max(0.,sin(lon*83.+G.time*.62+t.g*7.));

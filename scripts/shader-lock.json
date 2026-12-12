@@ -1,7 +1,7 @@
 {
   "src/render/gpu/prelude.js": "80ef6db5c0e79d3d23fa807da5e636c6fa1ce9e9eeba4c2eca46cc7d565747cc",
-  "src/render/space/shaders-bodies.js": "7eb6f4808f387585579dcee31f12cd78d72df032c4af48d2c6f1404bd963d094",
-  "src/render/surface/shaders.js": "23000b09a5b4b69da4a29848b5a1c68d8974fa60b32faf17d717a06de19b268e",
+  "src/render/space/shaders-bodies.js": "ba56ba0dbdbe725d0ed3aba7bb4d6d4f8c261fb2a0a3d589cef95246c462ec8b",
+  "src/render/surface/shaders.js": "1c42823506349d8100d76eb750ac710b73228e0244c0276f0e589a50f90c117c",
   "src/render/space/shaders-sky.js": "cfe33214120eff80739e59da941d029c7646bef3a042a908a4dc772d21afffa3",
   "src/render/post/shaders-bloom.js": "171c35962273997ed45910efc56ed7818eeb57928a3c43e0ddb2311c600e8c54",
   "src/render/space/shaders-shapes.js": "331ec262c18ff08924a1077ce7c6027bcbedbdf927d514558e61fda43ddc7ef7",
