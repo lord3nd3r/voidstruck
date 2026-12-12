@@ -176,6 +176,35 @@ const checks = function () {
         }
     }
     console.log("PASS terrain heights agree across GPU ground, collisions, placement and landing");
+    {
+        const sea=5, height=(x,z)=>Math.max(sea,sea+.2*(x+60)+3*Math.sin(z*.03)+2*Math.sin(x*.05));
+        const land=(i,j)=>i%3===0||j%3===0?"s":{district:(i+j)&3,v:1,big:1,shape:0};
+        const realDl=vsDl;
+        vsDl=(l,i,j)=>l(i,j);
+        const families=["plinth","retain","seawall","crane","lamp","relay","tanks","viaduct","port","shuttle","tall"];
+        const groups=families.map(family=>({family}));
+        const placed=[];
+        try{ vsCityDetails(groups,(g,x,y,z,s,a)=>placed.push([g.family,x,y,z,s,a]),height,[0,0],land,42,2,sea,0,0); }
+        finally{ vsDl=realDl; }
+        const count=f=>placed.filter(p=>p[0]===f).length;
+        for(const p of placed) assert.ok(p.slice(1).every(Number.isFinite),p[0]+" has a non-finite placement");
+        for(const [f,x,y,z] of placed.filter(p=>p[0]==="plinth")){
+            const site=vsBlockSite(height,x,z);
+            assert.equal(y,site.pad);
+            for(const [dx,dz] of [[0,0],[-10,-10],[10,-10],[-10,10],[10,10]]) assert.ok(height(x+dx,z+dz)<=y+1e-9,"buried pad corner");
+            const carried=site.depth<=8 || placed.some(p=>p[0]==="retain"&&p[1]===x&&p[3]===z);
+            assert.ok(carried && site.depth<34,"pad corner floats above its foundation");
+        }
+        for(const [f,x,y,z] of placed.filter(p=>p[0]==="viaduct")){
+            const gap=y-height(x,z);
+            assert.ok(gap>=-.01 && gap<=30.5,"viaduct deck buried or pier floats: "+gap.toFixed(2));
+        }
+        for(const [f,x,y,z] of placed.filter(p=>p[0]==="seawall")) assert.ok(y===sea+1 && (height(x-13,z)<sea+.5||height(x+13,z)<sea+.5||height(x,z-13)<sea+.5||height(x,z+13)<sea+.5),"seawall off the shoreline");
+        assert.ok(count("plinth")>0&&count("retain")>0&&count("seawall")>0&&count("viaduct")>=100,"missing city infrastructure "+JSON.stringify(Object.fromEntries(families.map(f=>[f,count(f)]))));
+        for(const [,meshes] of vsHabitatMeshes("living",true,false)) for(const model of meshes) assert.ok(model.mesh.every(Number.isFinite));
+        for(const [,meshes] of vsHabitatMeshes("living",true,true)) for(const model of meshes) assert.ok(model.mesh.every(Number.isFinite));
+        console.log("PASS city pads, foundations, ring highway, bridges and coastal infrastructure grounded");
+    }
 };
 vm.runInNewContext(js.slice(0,end)+"("+checks.toString()+")();})();",
     {console,window:{},TextEncoder,assert},{timeout:90000,filename:"voidstruck-regressions.js"});

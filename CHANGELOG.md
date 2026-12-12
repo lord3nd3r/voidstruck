@@ -4,6 +4,24 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Cities: graded foundations, ring highway, bridges and harbours
+
+**Why:** On sloped ground, city blocks sat at the height of their centre point, so downhill corners floated and uphill doors sank into the hill. The city also had no road links between its districts beyond the street grid, and the coast had only the two east and west port causeways.
+
+**What changed**
+- **Graded sites and foundations:** a new `vsBlockSite()` samples each block's centre and four corners. Buildings and plinths now stand on the highest of them, so no door is buried, and the 8 m plinth carries the downhill side. Blocks with more than 6 m of fall also get a new `retain` mesh: a stepped stone retaining wall in three tiers reaching 34 m down. The surface renderer places every building tier (near, far and farthest) on the same graded pad.
+- **Ring highway and bridges:** new `vsRingRoad()` builds an elevated highway around the city about 195 m out, passing through all four outer districts, plus ramps linking it to the street grid on all four sides. Deck heights are smoothed and held 3 to 28 m above the ground, so its 30 m piers always reach the ground; over water and valleys it becomes a bridge. It reuses the lit viaduct segments.
+- **Harbours and coast:** every city block that meets water gets a `seawall` quay with promenade lamps and bollard lights. Some shoreline blocks get a four-segment pier with a blinking harbour beacon at the end (only where the water stays open along its length), and others get a dockside `crane` with warning beacons. Ruined Earth outcomes use weathered materials.
+- **Fix:** the existing east and west port causeways no longer dip below rising ground.
+- **New regression:** `PASS city pads, foundations, ring highway, bridges and coastal infrastructure grounded`. On a synthetic sloping coastline it checks that:
+  - every placement is finite;
+  - every pad is at or above all five sampled points;
+  - any fall over 8 m has a retaining wall, and no pad's fall reaches 34 m;
+  - every viaduct, highway, ramp, pier or causeway deck sits on or above the ground, with piers no longer than 30 m;
+  - seawalls sit only on real shorelines;
+  - Earth meshes are finite for both the living and ruined outcomes.
+- No WGSL changed. The shader lock was refreshed only because `surface/renderer.js` (a shader-carrying part) changed in JavaScript. All 24 shader modules compile in Chrome/WebGPU with no warnings or validation errors.
+
 ### Terrain: richer landforms on one shared heightfield
 
 **Why:** Outside Earth, most worlds only had warped fBm with mesas, rocky craters and a few canyon or cone accents, so mountains, valleys and volcanic worlds all looked much the same. The CPU height sampler used for collisions and placement was also a closure inside the renderer, so nothing tested that it matched the GPU ground.

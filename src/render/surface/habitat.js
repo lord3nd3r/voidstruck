@@ -62,6 +62,22 @@ function vsHabitatMeshes(type, earth, ruined) {
             blob([x*14,.38,z*14],[.36,.12,.36],ruined?concrete:[.35,1.6,2.1]);
         }
     });
+    add("retain",tube=>tube([[0,-34,0],[0,-14,0],[0,-13.95,0],[0,-6,0],[0,-5.95,0],[0,-.2,0]],
+        [16.4,16.4,15.2,15.2,14,14],ruined?[.1,.09,.08]:[.33,.31,.29],4));
+    add("seawall",(tube,blob)=>{
+        tube([[0,-1,-13],[0,-1,13]],[1.6,1.6],ruined?concrete:[.36,.35,.33],4);
+        tube([[1.2,-4.5,-13],[1.2,-4.5,13]],[3,3],ruined?[.08,.07,.06]:[.2,.21,.22],4);
+        for(const z of [-9,0,9]) blob([-.6,.75,z],[.16,.2,.16],ruined?concrete:[2.2,1.7,.9]);
+    });
+    add("crane",(tube,blob)=>{
+        const steel=ruined?[.16,.11,.08]:[.85,.45,.12];
+        tube([[0,-2,0],[0,22,0]],[.8,.5],steel,4);
+        tube([[-6,22,0],[16,22,0]],[.42,.3],steel,4);
+        tube([[14,22,0],[14,12,0]],[.06,.06],[.05,.05,.06],4);
+        blob([-5,21.2,0],[1.4,1,1],concrete);
+        blob([0,23,0],[.3,.3,.3],beacon);
+        blob([16,22.3,0],[.22,.22,.22],beacon);
+    });
     if(!ruined) add("shuttle",(tube,blob)=>{
         blob([0,.77,0],[2.4,.65,1.1],[.33,.46,.59]);
         blob([.2,1.2,0],[1.25,.44,.96],[.045,.09,.17]);
@@ -113,6 +129,34 @@ function vsHabitat(groups, place, height, occupied, seed, x, z, sea, quality) {
     }
 }
 
+// Building pads are graded to the highest corner so no door is buried; the
+// plinth (8 m) and stepped retaining walls (34 m) carry the downhill side.
+function vsBlockSite(height, x, z) {
+    const s=[height(x,z),height(x-10,z-10),height(x+10,z-10),height(x-10,z+10),height(x+10,z+10)];
+    const pad=Math.max(...s), low=Math.min(...s);
+    return {pad, low, depth:pad-low};
+}
+
+// Elevated ring highway around the city, smoothed and kept 3 to 28 m above the
+// ground so its 30 m piers always reach down, which makes it a bridge over water
+// and valleys. Returns [x, deckY, z, yaw] segments.
+function vsRingRoad(height, x, z, sea) {
+    const r=(x0+1.5)*b0, n=Math.round(r*2/13), pts=[];
+    for(const [dx,dz] of [[1,0],[0,1],[-1,0],[0,-1]])
+        for(let k=0;k<n;k++){
+            const t=-r+k*13;
+            pts.push([x+dx*r-dz*t, z+dz*r+dx*t]);
+        }
+    const ground=pts.map(([px,pz])=>height(px,pz));
+    const base=ground.map(g=>Math.max(sea+3,g)+5);
+    return pts.map(([px,pz],i)=>{
+        let sum=0;
+        for(let k=-3;k<=3;k++) sum+=base[(i+k+pts.length)%pts.length];
+        const deck=Math.min(Math.max(sum/7,ground[i]+3),ground[i]+28);
+        return [px,deck,pz,Math.PI/4];
+    });
+}
+
 function vsCityDetails(groups, place, height, city, land, seed, activity, sea, cameraX, cameraZ) {
     const [x,z]=city;
     if(Math.hypot(cameraX-x,cameraZ-z)>1400) return;
@@ -128,13 +172,42 @@ function vsCityDetails(groups, place, height, city, land, seed, activity, sea, c
                 place(parts.shuttle,px,y,pz+3,1,0,490,211,seedValue);
             continue;
         }
-        place(parts.plinth,px,y,pz,1,yaw,660,0,seedValue);
+        const site=vsBlockSite(height,px,pz);
+        place(parts.plinth,px,site.pad,pz,1,yaw,660,0,seedValue);
+        if(site.depth>6 && parts.retain) place(parts.retain,px,site.pad,pz,1,yaw,700,0,seedValue);
+        for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+            const ex=px+dx*b0*.5, ez=pz+dz*b0*.5;
+            if(height(px+dx*b0,pz+dz*b0)>=sea+.5 || !parts.seawall) continue;
+            place(parts.seawall,ex,sea+1,ez,1,dx?0:Math.PI/2,900,0,seedValue);
+            if(parts.lamp) place(parts.lamp,ex-dx*2,sea+1.6,ez-dz*2,1,dx?0:Math.PI/2,700,0,.5);
+            const pick=Ke(seed,i*2+dx,j*2+dz,131);
+            const pierClear=[1,2,3,4].every(s=>height(px+dx*(b0*.5+13*s-6),pz+dz*(b0*.5+13*s-6))<sea+1);
+            if(pick<.3 && pierClear){
+                for(let s=1;s<=4;s++) place(parts.viaduct,px+dx*(b0*.5+13*s-6),sea+1.3,pz+dz*(b0*.5+13*s-6),1,yaw,1000,0,.6);
+                place(parts.relay,px+dx*(b0*.5+52),sea+1.3,pz+dz*(b0*.5+52),.6,0,1000,213,.6);
+            } else if(pick<.48 && parts.crane) place(parts.crane,ex,sea+1,ez,1,dx>0?0:dx<0?Math.PI:dz>0?-Math.PI/2:Math.PI/2,1200,0,seedValue);
+        }
         if(block.district===4 && seedValue<.65)
             place(parts.tanks,px+6,y,pz-5,.78,0,430,-5,seedValue);
         if(block.district===0 || seedValue<.16)
             place(parts.relay,px-7,y,pz+7,.75+seedValue*.6,0,610,213,seedValue);
         if(activity && block.district===1 && parts.tall)
             for(let k=0;k<4;k++) place(parts.tall,px-7,height(px-7,pz+k*4-6),pz+k*4-6,.42,k,360,1,seedValue);
+    }
+    if(parts.viaduct){
+        const ring=vsRingRoad(height,x,z,sea);
+        for(const [px,deck,pz,yaw2] of ring) place(parts.viaduct,px,deck,pz,1,yaw2,1100,0,.6);
+        const edge=x0*b0, reach=(x0+1.5)*b0;
+        for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+            const start=height(x+dx*edge,z+dz*edge);
+            const end=ring.reduce((best,p)=>Math.hypot(p[0]-x-dx*reach,p[2]-z-dz*reach)<Math.hypot(best[0]-x-dx*reach,best[2]-z-dz*reach)?p:best);
+            if(start<sea) continue;
+            for(let s=1;s<=2;s++){
+                const t=s/3, px=x+dx*(edge+(reach-edge)*t), pz=z+dz*(edge+(reach-edge)*t);
+                const g=height(px,pz), deck=Math.min(Math.max(start+(end[1]-start)*t,g+.3),g+28);
+                place(parts.viaduct,px,deck,pz,1,Math.PI/4,1100,0,.6);
+            }
+        }
     }
     for (const side of [-1,1]) {
         const start=x+side*x0*b0;
@@ -145,7 +218,7 @@ function vsCityDetails(groups, place, height, city, land, seed, activity, sea, c
         for(let step=1;step<8;step++){
             if (!activity && step===5) continue;
             const px=start+side*13*step;
-            place(parts.viaduct,px,Math.max(sea+1,level+(end-level)*step/8)+.3,z,1,yaw,1100,0,.6);
+            place(parts.viaduct,px,Math.max(sea+1,level+(end-level)*step/8,height(px,z))+.3,z,1,yaw,1100,0,.6);
         }
         place(parts.port,target,end,z,1,0,1200,0,.72);
         place(parts.relay,target,end,z+13,1,0,1100,213,.6);

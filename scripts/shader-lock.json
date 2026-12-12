@@ -6,5 +6,5 @@
   "src/render/post/shaders-bloom.js": "171c35962273997ed45910efc56ed7818eeb57928a3c43e0ddb2311c600e8c54",
   "src/render/space/shaders-shapes.js": "331ec262c18ff08924a1077ce7c6027bcbedbdf927d514558e61fda43ddc7ef7",
   "src/render/post/shaders-warp.js": "869c14f39b44a59a1ed93026d7c97d2c5e87e5f33be46c62e29b17d93aa3e2be",
-  "src/render/surface/renderer.js": "1313809a3eb4bfe88d8342088fe8a8270d085d178ecb10d2146b46fae7c62e55"
+  "src/render/surface/renderer.js": "d29a45fe6716a344027c7590e67bcf89eafd329971bfd9f9d8241bee06c9c573"
 }

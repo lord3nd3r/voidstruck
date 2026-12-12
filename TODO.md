@@ -48,7 +48,7 @@ Work locally on the playable build in `src/` and `play/`. Keep the single-file o
 - [x] Cluster vegetation around water and clearings. Add understory, fallen growth, wind, seasons, pollen, spores and nighttime luminescence.
 - [x] Add grazing, herds, drinking, nocturnal behavior, varied movement, landing reactions and footprints.
 - [x] Coordinate weather, moving shadows, vegetation, wildlife and ambient sound.
-- [ ] Ground buildings with foundations, retaining walls and graded sites. Connect districts with roads, highways, bridges, ports and coastal infrastructure.
+- [x] Ground buildings with foundations, retaining walls and graded sites. Connect districts with roads, highways, bridges, ports and coastal infrastructure.
 - [x] Add housing, parks, industry, antennas, roof details and spaceports. Animate vehicle lights, beacons and airborne traffic.
 - [x] Differentiate district lighting with warm homes, bright downtown towers, industrial amber, commercial signage and softer old town windows.
 - [x] Reflect each Earth outcome in roads, vegetation, infrastructure, traffic, spaceports and city activity.

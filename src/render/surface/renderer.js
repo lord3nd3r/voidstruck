@@ -399,7 +399,7 @@ async function Kd(e, t, n, o) {
             for (let Ge = -x0; Ge <= x0; Ge++) for (let qe = -x0; qe <= x0; qe++) {
                 const dt = vsDl(at, qe, Ge);
                 if (!dt) continue;
-                const it = P[0] + qe * b0, rt = P[1] + Ge * b0, Qe = ht(it, rt);
+                const it = P[0] + qe * b0, rt = P[1] + Ge * b0, Qe = ht(it, rt), Pad = dt === "s" ? Qe : vsBlockSite(ht, it, rt).pad;
                 if (!(Qe < Oe)) if (dt === "s") {
                     if (Pe && (qe % 3 !== 0 || Ge % 3 !== 0) && Math.hypot(it - B, rt - H) < 420) {
                         const ze = Ge % 3 !== 0, wt = qe + Ge & 1 ? 1 : -1, St = ze ? 8.2 * wt : 0, zs = ze ? 0 : 8.2 * wt;
@@ -412,9 +412,9 @@ async function Kd(e, t, n, o) {
                     for (let ze = 0; ze < C; ze++) Math.hypot(it - B, rt - H) < 260 && le(ft[Ke(ae, qe + ze * 3, Ge, 99) * ft.length | 0], it + (Ke(ae, qe, Ge, 60 + ze) - .5) * (Ge % 3 ? 9 : 4), Qe, rt + (Ke(ae, qe, Ge, 70 + ze) - .5) * (Ge % 3 ? 4 : 9), .95 + Ke(ae, qe, Ge, 80 + ze) * .2, Ke(ae, qe, Ge, 90 + ze) * 6.283, 400, Ge % 3 ? 202 : 201, Ke(ae, qe + ze * 7, Ge, 95));
                 } else if (ks && ot.length) {
                     const ze = Math.hypot(it - B, rt - H), wt = dt.v * 5 + dt.shape, St = .3 + Ke(ae, qe, Ge, 97) * .4;
-                    ze < Po + 40 && le(Te[wt], it, Qe, rt, dt.big, .7854, Po, -1-dt.district, St), ze > Po * .72 - 40 && ze < Io + 40 && le(je[wt], it, Qe, rt, dt.big, .7854, Cs * 2 + Io, -1-dt.district, St),
-                    ze > Io * .72 - 40 && le(ot[wt], it, Qe, rt, dt.big, .7854, Cs * 3 + 4e3, -1-dt.district, St);
-                } else le((je.length && Math.hypot(it - B, rt - H) > jd ? je : Te)[dt.v * 5 + dt.shape], it, Qe, rt, dt.big, .7854, 4e3, -1-dt.district, .3 + Ke(ae, qe, Ge, 97) * .4);
+                    ze < Po + 40 && le(Te[wt], it, Pad, rt, dt.big, .7854, Po, -1-dt.district, St), ze > Po * .72 - 40 && ze < Io + 40 && le(je[wt], it, Pad, rt, dt.big, .7854, Cs * 2 + Io, -1-dt.district, St),
+                    ze > Io * .72 - 40 && le(ot[wt], it, Pad, rt, dt.big, .7854, Cs * 3 + 4e3, -1-dt.district, St);
+                } else le((je.length && Math.hypot(it - B, rt - H) > jd ? je : Te)[dt.v * 5 + dt.shape], it, Pad, rt, dt.big, .7854, 4e3, -1-dt.district, .3 + Ke(ae, qe, Ge, 97) * .4);
             }
         }
         if (ge) {
