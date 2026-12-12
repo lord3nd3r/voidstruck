@@ -100,6 +100,28 @@ The rate is ⌊20 + 0.4 × the goods price⌉, so Ore stays at the old 40 cr. Ga
 
 Two new tower shapes, the set-back spire and the twin tower, are built for all three distance levels (near, `blockfar` and `blockfarthest`), so a building keeps its shape from the horizon to the street. The number of buildings is the same, and the shaders are unchanged.
 
+## Sound and accessibility (this fork)
+
+**Now playing.** When one of the 10 written pieces starts, a small "♪ NOW PLAYING" tag fades in at the top left under the `Esc` hint, shows the title for about 9 seconds, then fades out. When the game goes back to the procedural star music it says "Star song · procedural" for 5 seconds. It stays visible while the game is paused, and it shows nothing during the silent rest between plays, when music is muted, or when the music volume is 0. It does not show over the maps.
+
+**Smooth crossfades.** Moving between the procedural star music and a written piece (or from one piece to another) is now a 3-second linear crossfade. Before, the old piece was cut off in about 0.3 s and the new one took about 5 s to come in. Every fade first holds the current gain, then ramps, so there are no clicks. Bad values are clamped, so a gain can never become NaN.
+
+**Mute hotkeys.**
+
+| Key | Does |
+|---|---|
+| `U` | Mute or unmute the music |
+| `O` | Mute or unmute the sound effects |
+
+`M` and `N` were already taken by the galaxy and system maps, and `Shift` is boost, so the mutes use `U` and `O`. No other control uses those two keys. Each press shows a short message ("Music muted · press U to unmute"). The keys work during flight, on foot, on the title screen and in the menus. Muting keeps your volume level, and moving a volume slider unmutes that channel. Both mutes are also checkboxes in the menu, and they stay in step with the keys.
+
+**Text size and high contrast.** The title screen and the pause menu now have:
+
+- **TEXT**: 85%, 100%, 115%, 130% or 150%. This scales the HUD (bars, target panel, messages, maps hint, now-playing tag) and the title and pause menus. Menus still shrink to fit small windows.
+- **VIEW · High contrast**: brighter text and borders, darker panels behind the HUD and menus, and stronger text shadows.
+
+Changes apply as soon as you click. They are saved in your settings (`voidstruck.play.settings.v1`) as `muteMusic`, `muteSfx`, `uiScale` and `contrast`. Older settings load with the defaults (not muted, 100%, normal contrast). Bad values, for example a text size outside 85% to 150%, fall back to the defaults. Settings in imported backups go through the same check.
+
 ## How it was made
 
 This is about the original. Voidstruck is one HTML file of 299 kB (about 114 kB compressed). It uses no game engine, no libraries and no asset files: there are no images, models or sound files to load, because there aren't any. Everything is computed while you play.
@@ -140,7 +162,7 @@ Sent compressed, as web servers do, the whole game is about 114 kB.
 
 ## Controls
 
-The title screen lists every key. The short version: mouse to steer, `W` `S` to thrust and brake, `Shift` to boost, `C` cruise drive, `F` scan and dock, `M` galaxy map, `N` system map, `J` jump, `Q` your journey, `Esc` menu.
+The title screen lists every key. The short version: mouse to steer, `W` `S` to thrust and brake, `Shift` to boost, `C` cruise drive, `F` scan and dock, `M` galaxy map, `N` system map, `J` jump, `Q` your journey, `Esc` menu, `U` mute music, `O` mute sound effects. Text size and high contrast are in the menu.
 
 ## Licence
 

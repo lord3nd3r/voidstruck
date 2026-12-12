@@ -4,6 +4,27 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Audio controls, crossfades & accessibility
+
+**Why:** Long sessions needed a way to see which piece is playing, smoother music changes, quick mutes, and readable text on any screen.
+
+**What changed**
+- **Now-playing readout:** `vsNowPlaying()` is a pure helper. It returns the playing written piece (when its `at()` is still within the piece length), the procedural star song (`cur === G0`), or `null` for silence or rest, muted music, zero volume, or no audio context. The audio manager (`Jh`) exposes it as `nowPlaying(settings)`. `vsNowPlayingUi()` draws a `.vsnp` tag (`aria-live="polite"`) at the top left. It fades in when the track changes (9 s for a piece, 5 s for the star song), stays visible while paused, and scales with `--z`.
+- **Crossfades:** `vsRamp(param, ctx, target, seconds)` does `cancelScheduledValues`, then `setValueAtTime(current)`, then `linearRampToValueAtTime`. It replaces non-finite or negative targets and durations, and if the param throws it falls back to setting `.value`. Changes between star music and pieces now use `VS_XFADE = 3` s:
+  - `hush(on, 3)` on the procedural music
+  - `soundtrack.play(i, 0, 3, 3)` (3 s fade in, 3 s fade out of the old piece)
+  - `soundtrack.stop(3)`
+
+  Soundtrack stop and fade-in, and `hush`, used `setTargetAtTime` before; they now use `vsRamp`. Old pieces are disconnected after the ramp has finished.
+- **Mute hotkeys:** `KeyU → vsMuteMusic` and `KeyO → vsMuteSfx` are added to the UI key map (`tf`). `M` (map), `N` (system map), `Shift` (boost) and every other bound key are unchanged. These actions run first in the `takeUi` loop on every screen, so they never close a map or menu. Each one flips `muteMusic` or `muteSfx`, saves, shows a 2.2 s toast, and sends a `vssettings` event that updates the menu checkboxes. `vsVol()` gives the volume sent to the buses (0 when muted). Moving a volume slider unmutes that channel. The controls list has a new **SOUND · VIEW** group.
+- **Accessibility:** `vsA11yRows()` adds MUTE, TEXT (`VS_UI_SCALES` 85–150%) and VIEW (high contrast) rows to the title screen and the pause menu. `uiScale` multiplies the existing `--z` HUD zoom and caps the zoom of `.sheet.broad` menus, which still shrink to fit. `contrast` toggles `:root.vshc`, which overrides `--ink`, `--dim`, `--line` and `--panel` and strengthens HUD backgrounds and text shadows. The settings callback reapplies both straight away.
+- **Settings (`voidstruck.play.settings.v1`):** `muteMusic`, `muteSfx`, `uiScale` and `contrast` are added to the defaults and to `loadSettings()`:
+  - The booleans count only if they are strictly `true`.
+  - `vsScaleOf` accepts a finite number from 0.85 to 1.5 and rounds it to steps of 0.05. Anything else becomes 1.
+  - Older settings JSON loads unchanged with the new defaults. Imported backups are checked the same way.
+
+**Verification:** `node --check` and a full parse pass. The HTML structure checks pass. Node tests cover old and new settings JSON, bounds on `uiScale`, that `U` and `O` clash with no other key, the ramp's event order and NaN guards, the now-playing states, and the mute and volume helpers.
+
 ### Biome-tied base payouts & city districts
 
 **What changed: bases**
