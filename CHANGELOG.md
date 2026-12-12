@@ -4,6 +4,16 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Lighting: interleaved-gradient dithering and edge-aware smoothing
+
+**Why:** Smooth gradients, such as the sky and road in the local 09-city-street capture, showed faint horizontal banding. The final pass only added one hash-noise tap at plus or minus half a step, which does not decorrelate 8-bit rounding. The optional edge filter also blended with pixels along an edge instead of across it, and it judged edges on raw HDR values, so one very bright source could blur its surroundings.
+
+**What changed**
+- **Dithering:** the final composite now adds triangular-PDF noise, built from two interleaved gradient noise taps, right before 8-bit output (plus or minus 1 step, zero mean). The pattern is fixed in screen space with no time input, so it cannot swim or sparkle in motion, and smooth gradients lose their bands.
+- **Smooth edges:** replaced the 4-tap cross blend with a single-pass FXAA-style filter. It finds edges on tone-mapped luma, ignores low-contrast areas (flat textures and gradients stay sharp), picks the edge direction from the local gradient and blends half a pixel across the edge, with a stronger blend for isolated bright or dark pixels. It uses only the current frame, so there is no temporal shimmer.
+- **Wiring checked:** the `Smooth edges` checkbox (`settings.antialias`, default on) sets `gpu.smooth` in `main.js`, which feeds `G.optics.y`. It is independent of the graphics presets by design.
+- Shader lock refreshed for `src/render/post/shaders-bloom.js`. All 24 shader modules compile in Chrome/WebGPU with no validation errors.
+
 ### Lighting: fixed-camera highlight, sunset, star and jump-flash pass
 
 **Why:** At sunset the sea showed a hard, fully saturated orange-red smear under the sun (see the local 12-sunset capture). The microfacet sun glint could reach 14x the sun tint, and the hue-preserving highlight curve squeezed that into a flat orange block. The same curve also flattened star cores and other very bright coloured sources.
