@@ -4,6 +4,33 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Terrain: richer landforms on one shared heightfield
+
+**Why:** Outside Earth, most worlds only had warped fBm with mesas, rocky craters and a few canyon or cone accents, so mountains, valleys and volcanic worlds all looked much the same. The CPU height sampler used for collisions and placement was also a closure inside the renderer, so nothing tested that it matched the GPU ground.
+
+**Single source of truth:** every planet's elevation comes from the GPU surface bake (`surfaceBake` in `shaders-bodies.js`, alpha = elevation, blue = detail). The orbit view colours from the same bake, the surface mesh and shader read it through `ground()`, and the CPU reads the same texture back. All new landforms are added in the bake, so orbit, terrain mesh, collisions, landing and placement change together.
+
+**What changed**
+- **Landforms in the bake** (all non-gas, non-Earth worlds):
+  - Ridged multifractal mountains on high ground.
+  - Carved valleys: V-shaped rivers, and U-shaped glacial troughs on ice worlds.
+  - Erosion gullies on mountain flanks.
+  - Rifts and canyons, except on ice worlds.
+  - Wind-sculpted asymmetric dunes in desert lowlands.
+  - Sparse old impact craters with raised rims on desert, lava, crystal and ice worlds; rocky worlds keep their dense craters.
+  - Volcanic calderas (a cone with a collapsed summit pit) on lava and crystal worlds.
+  - Small rocky outcrops.
+  - The orbit colour height follows the same changes, so continents, mountains and coasts seen from orbit match the ground.
+- **Strata:** cliffs and steep slopes now show sedimentary banding, softened under frost.
+- **Arches:** new `vsArchSite()` in `habitat.js` samples five footprint points, stands each arch on its lowest foot so no leg floats, and skips ground rougher than 3 m so the span is never buried.
+- **One CPU sampler:** the readback height function moved out of the renderer into a pure top-level `vsTerrainSampler()` in `render/space/renderer.js`. It is a cubic B-spline of the elevation plus land-masked detail, wrapping in U and mirroring in V like the GPU sampler. `readTerrain` uses it, and `xt()` (descent and on-foot collisions, landing), habitat props, city blocks, home pads and shard sites all go through it.
+- **New regression:** `PASS terrain heights agree across GPU ground, collisions, placement and landing`. Across six biome profiles and sea levels (rocky, desert, ocean, ice, lava, living) it checks that:
+  - the CPU sampler matches an independent JS port of the WGSL `ground()` (bilinear repeat or mirror-repeat taps and the 4-tap bicubic) to within 1 cm;
+  - `xt()` equals sampler times height scale and wraps around the planet;
+  - far coordinates stay finite;
+  - every placed arch, log, spore cluster and plant sits on the ground and above sea level, with no floating or burying.
+- Shader lock refreshed for `shaders-bodies.js` and `surface/shaders.js`. All 24 shader modules compile in Chrome/WebGPU with no warnings or validation errors.
+
 ### Oceans: depth absorption, shelves, surf, grazing reflections and sea ice
 
 **Why:** Surface water used one flat tint with a light teal shelf overlay, a single foam term, and an ice edge that appeared only along ice-world shelves. Shallows, open ocean and abyss read as much the same colour, and grazing views reflected a plain sky.

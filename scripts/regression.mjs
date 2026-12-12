@@ -128,6 +128,54 @@ const checks = function () {
             }
     }
     console.log("PASS view uniforms and procedural mesh buffers");
+    const texel=(arr,ix,iy)=>{ix=((ix%xs)+xs)%xs;const m=((iy%(2*ws))+2*ws)%(2*ws);return arr[(m<ws?m:2*ws-1-m)*xs+ix];};
+    const gpuSample=(arr,u,v)=>{const x=u*xs-.5,y=v*ws-.5,ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
+        return (texel(arr,ix,iy)*(1-fx)+texel(arr,ix+1,iy)*fx)*(1-fy)+(texel(arr,ix,iy+1)*(1-fx)+texel(arr,ix+1,iy+1)*fx)*fy;};
+    const gpuCurved=(arr,u,v)=>{
+        const sx=u*xs-.5,sy=v*ws-.5,ix=Math.floor(sx),iy=Math.floor(sy),fx=sx-ix,fy=sy-iy;
+        const w=f=>{const f2=f*f,f3=f2*f,w0=(1-3*f+3*f2-f3)/6,w1=(4-6*f2+3*f3)/6,w3=f3/6;return [w0,w1,1-w0-w1-w3,w3];};
+        const [x0,x1,x2,x3]=w(fx),[y0,y1,y2,y3]=w(fy),gx0=x0+x1,gx1=x2+x3,gy0=y0+y1,gy1=y2+y3;
+        const ax=(ix-.5+x1/gx0)/xs,bx=(ix+1.5+x3/gx1)/xs,ay=(iy-.5+y1/gy0)/ws,by=(iy+1.5+y3/gy1)/ws;
+        return gy0*(gx0*gpuSample(arr,ax,ay)+gx1*gpuSample(arr,bx,ay))+gy1*(gx0*gpuSample(arr,ax,by)+gx1*gpuSample(arr,bx,by));};
+    const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+    let rng=12345;const rnd=()=>(rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296;
+    for(const [world,sea] of [["rocky",0],["desert",0],["ocean",.53],["ice",.31],["lava",0],["living",.47]]){
+        const st=new Float32Array(xs*ws),vt=new Float32Array(xs*ws),phase=rnd()*6;
+        for(let y=0;y<ws;y++) for(let x=0;x<xs;x++){
+            const i=y*xs+x;
+            st[i]=Math.min(.98,Math.max(.02,.5+.26*Math.sin(x*.013+phase)*Math.cos(y*.021)+.08*Math.sin((x+y)*.07+phase)+.04*Math.max(0,Math.sin(x*.19)*Math.sin(y*.23))+(rnd()-.5)*.015));
+            vt[i]=.5+.3*Math.sin(x*.9+phase)*Math.sin(y*.7)+(rnd()-.5)*.1;
+        }
+        const terrain=vsTerrainSampler(st,vt,sea);
+        const gpuGround=(u,v)=>{const r=gpuCurved(st,u,v);return Math.max(sea,r+(gpuSample(vt,u*P0,v*P0)-.5)*Gs*smooth(sea,sea+Nn,r));};
+        const game={terrain};
+        let worst=0;
+        for(let n=0;n<500;n++){
+            const u=rnd(),v=.02+rnd()*.96,cpu=terrain(u,v);
+            assert.ok(Number.isFinite(cpu)&&cpu>=sea);
+            worst=Math.max(worst,Math.abs(cpu-gpuGround(u,v)));
+            assert.ok(Math.abs(terrain(u+3,v)-cpu)<1e-6);
+            const x=u*Ve,z=v*Ve/2;
+            assert.equal(xt(game,x,z),terrain(x/Ve,z/(Ve/2))*Et);
+            assert.ok(Math.abs(xt(game,x-7*Ve,z)-xt(game,x,z))<1e-3);
+        }
+        assert.ok(worst*Et<.01,world+" CPU terrain drifts from the GPU ground by "+(worst*Et).toFixed(4)+" m");
+        for(const far of [-1e6,-12345.6,0,9e5]) assert.ok(Number.isFinite(xt(game,far,far*.37)));
+        const height=(x,z)=>xt(game,x,z),seaY=sea*Et,placed=[];
+        const groups=world==="living"?[{family:"nurseLog"},{family:"spores"},{family:"plant",sway:0}]:[{family:"arch"}];
+        for(const [cx,cz] of [[600,900],[2400,1500],[5100,2300]])
+            vsHabitat(groups,(group,x,y,z)=>placed.push([group.family,x,y,z]),height,()=>false,77,cx,cz,seaY,2);
+        assert.ok(placed.length>0,world+" placed nothing");
+        for(const [family,x,y,z] of placed){
+            assert.ok(Number.isFinite(y)&&y>=seaY);
+            if(family==="arch"){
+                const feet=[height(x,z),height(x-6,z),height(x+6,z),height(x,z-6),height(x,z+6)];
+                assert.ok(y<=Math.min(...feet)+1e-9&&Math.max(...feet)-y<3,"arch floats or is buried");
+            } else if(family==="plant") assert.ok(Math.abs(y+.04-height(x,z))<1e-9);
+            else assert.ok(Math.abs(y-height(x,z))<1e-9,family+" floats or sinks");
+        }
+    }
+    console.log("PASS terrain heights agree across GPU ground, collisions, placement and landing");
 };
 vm.runInNewContext(js.slice(0,end)+"("+checks.toString()+")();})();",
     {console,window:{},TextEncoder,assert},{timeout:90000,filename:"voidstruck-regressions.js"});

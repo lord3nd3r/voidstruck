@@ -10,6 +10,31 @@
  */
 Mt(), It();
 
+// CPU twin of ground() in render/surface/shaders: a cubic B-spline of the baked
+// elevation (alpha) plus land-masked detail (blue) tiled P0 times, wrapping in U
+// and mirroring in V like the GPU sampler. Collisions and landing (xt), props,
+// cities and shard sites all read terrain through this, so they match the mesh.
+function vsTerrainSampler(st, vt, sea, we = xs, Re = ws) {
+    const et = (nt, Me, Tt) => {
+        Me -= Math.floor(Me), Tt -= 2 * Math.floor(Tt / 2), Tt > 1 && (Tt = 2 - Tt);
+        const Yt = Me * we - .5, We = Math.min(Re - 1, Math.max(0, Tt * Re - .5)), Ae = Math.floor(Yt), Le = Math.floor(We), _e = Yt - Ae, Ce = We - Le, kt = (Ae + we) % we, Ct = (Ae + 1) % we, C0 = Le * we, D0 = Math.min(Re - 1, Le + 1) * we;
+        return (nt[C0 + kt] * (1 - _e) + nt[C0 + Ct] * _e) * (1 - Ce) + (nt[D0 + kt] * (1 - _e) + nt[D0 + Ct] * _e) * Ce;
+    }, Pt = (nt, Me) => (Me === 0 ? (1 - nt) ** 3 : Me === 1 ? 4 - 6 * nt * nt + 3 * nt ** 3 : Me === 2 ? 1 + 3 * nt + 3 * nt * nt - 3 * nt ** 3 : nt ** 3) / 6, z0 = (nt, Me) => {
+        nt -= Math.floor(nt), Me -= 2 * Math.floor(Me / 2), Me > 1 && (Me = 2 - Me);
+        const Tt = nt * we - .5, Yt = Me * Re - .5, We = Math.floor(Tt), Ae = Math.floor(Yt), Le = Tt - We, _e = Yt - Ae;
+        let Ce = 0;
+        for (let kt = 0; kt < 4; kt++) {
+            const Ct = Math.min(Re - 1, Math.max(0, Ae - 1 + kt)) * we, C0 = Pt(_e, kt);
+            for (let D0 = 0; D0 < 4; D0++) Ce += st[Ct + (We - 1 + D0 + we) % we] * Pt(Le, D0) * C0;
+        }
+        return Ce;
+    }, Nt = (nt, Me) => {
+        const Tt = z0(nt, Me), Yt = Math.min(1, Math.max(0, (Tt - sea) / Nn)), We = Yt * Yt * (3 - 2 * Yt);
+        return Math.max(sea, Tt + (et(vt, nt * P0, Me * P0) - .5) * Gs * We);
+    };
+    return Nt.sea = sea, Nt;
+}
+
 var Wt = "rgba16float", os = "rgba8unorm", Kc = "rgba16float", Xc = e => {
     const t = e >> 10 & 31, n = e & 1023;
     return (e & 32768 ? -1 : 1) * (t ? Math.pow(2, t - 15) * (1 + n / 1024) : n / 1024 * Math.pow(2, -14));
@@ -473,24 +498,7 @@ async function ih(e) {
             const He = new Uint16Array(Be.getMappedRange()), st = new Float32Array(we * Re), vt = new Float32Array(we * Re);
             for (let nt = 0; nt < st.length; nt++) st[nt] = Xc(He[nt * 4 + 3]), vt[nt] = Xc(He[nt * 4 + 2]);
             Be.unmap(), Be.destroy();
-            const et = (nt, Me, Tt) => {
-                Me -= Math.floor(Me), Tt -= 2 * Math.floor(Tt / 2), Tt > 1 && (Tt = 2 - Tt);
-                const Yt = Me * we - .5, We = Math.min(Re - 1, Math.max(0, Tt * Re - .5)), Ae = Math.floor(Yt), Le = Math.floor(We), _e = Yt - Ae, Ce = We - Le, kt = (Ae + we) % we, Ct = (Ae + 1) % we, C0 = Le * we, D0 = Math.min(Re - 1, Le + 1) * we;
-                return (nt[C0 + kt] * (1 - _e) + nt[C0 + Ct] * _e) * (1 - Ce) + (nt[D0 + kt] * (1 - _e) + nt[D0 + Ct] * _e) * Ce;
-            }, Pt = (nt, Me) => (Me === 0 ? (1 - nt) ** 3 : Me === 1 ? 4 - 6 * nt * nt + 3 * nt ** 3 : Me === 2 ? 1 + 3 * nt + 3 * nt * nt - 3 * nt ** 3 : nt ** 3) / 6, z0 = (nt, Me) => {
-                nt -= Math.floor(nt), Me -= 2 * Math.floor(Me / 2), Me > 1 && (Me = 2 - Me);
-                const Tt = nt * we - .5, Yt = Me * Re - .5, We = Math.floor(Tt), Ae = Math.floor(Yt), Le = Tt - We, _e = Yt - Ae;
-                let Ce = 0;
-                for (let kt = 0; kt < 4; kt++) {
-                    const Ct = Math.min(Re - 1, Math.max(0, Ae - 1 + kt)) * we, C0 = Pt(_e, kt);
-                    for (let D0 = 0; D0 < 4; D0++) Ce += st[Ct + (We - 1 + D0 + we) % we] * Pt(Le, D0) * C0;
-                }
-                return Ce;
-            }, Nt = (nt, Me) => {
-                const Tt = z0(nt, Me), Yt = Math.min(1, Math.max(0, (Tt - $e) / Nn)), We = Yt * Yt * (3 - 2 * Yt);
-                return Math.max($e, Tt + (et(vt, nt * P0, Me * P0) - .5) * Gs * We);
-            };
-            return Nt.sea = $e, Nt;
+            return vsTerrainSampler(st, vt, $e);
         },
         event(fe, we, Re, Ne) {
             const $e = we.ship;

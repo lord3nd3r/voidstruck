@@ -81,4 +81,38 @@ if(form>.5 && form<2.5){
     lie=clamp(lie+delta,0.,1.);
     h=mix(h,lie,.74);
 }
+if(B.bands<=0.&&form<2.5){
+let lie0=lie;
+let glacial=step(1.5,B.ridged);
+var rm=0.;var amp=.5;var fq=3.6;var wgt=1.;
+for(var o=0;o<4;o++){var rr=1.-abs(noise3(p*fq+B.seed.zxy+f32(o)*7.3)*2.-1.);rr=rr*rr*wgt;wgt=clamp(rr*2.,0.,1.);rm+=rr*amp;amp*=.5;fq*=2.07;}
+let mtn=ss(.56,.8,lie)*(.7+.6*detail);
+lie+=(rm-.3)*.12*mtn;
+let vn=abs(fbm3(p*3.3+B.seed.yzx+w*.6,3)-.5);
+let vw=mix(.03,.055,glacial);
+let vp=select(ss(vw,0.,vn),1.-pow(clamp(vn/vw,0.,1.),4.),glacial>.5);
+lie-=vp*.05*ss(.53,.62,lie)*(1.-ss(.86,.96,lie));
+let gully=pow(1.-abs(noise3(p*vec3f(30.,11.,30.)+B.seed*1.3+w*2.)*2.-1.),6.);
+lie-=gully*.012*mtn;
+let rift=ss(.02,.002,abs(fbm3(p*1.6+B.seed.zyx+w*.4,3)-.5))*ss(.56,.66,lie0)*(1.-glacial);
+lie-=rift*.065;
+if(form>.5&&form<1.5){
+let ph=dot(p,vec3f(.8,.1,.59))*150.+fbm3(p*6.+B.seed,3)*9.;
+let fd=fract(ph/6.2831853);
+let dune=select(fd/.72,(1.-fd)/.28,fd>.72);
+lie+=(ss(0.,1.,dune)-.5)*.012*(1.-ss(.5,.62,lie0))*ss(.4,.6,fbm3(p*4.+B.seed.zxy,2));
+}
+if((form>.5&&form<1.5)||B.ridged>.5){
+let q4=p*4.+B.seed.zxy;let c4=floor(q4);
+for(var i=-1;i<=1;i++){for(var j=-1;j<=1;j++){for(var k=-1;k<=1;k++){let c3=c4+vec3f(f32(i),f32(j),f32(k));if(hash31(c3+8.1)<.86){continue;}let at=c3+vec3f(hash31(c3+1.7),hash31(c3+4.4),hash31(c3+9.9));let r=.22+.2*hash31(c3+2.2);let x=length(q4-at)/r;if(x<1.8){lie+=(-(1.-ss(0.,1.,x*x))*.45+exp(-(x-1.)*(x-1.)*22.)*.18)*r*.5;}}}}
+}
+if(B.ridged>.5&&B.ridged<1.5){
+let q5=p*2.6+B.seed.yzx;let c5=floor(q5);
+for(var i=-1;i<=1;i++){for(var j=-1;j<=1;j++){for(var k=-1;k<=1;k++){let c3=c5+vec3f(f32(i),f32(j),f32(k));if(hash31(c3+3.3)<.72){continue;}let at=c3+vec3f(hash31(c3+6.1),hash31(c3+2.9),hash31(c3+7.7));let r=.3+.18*hash31(c3+5.5);let x=length(q5-at)/r;if(x<2.2){lie+=(exp(-x*x*1.3)*.16-ss(.45,.22,x)*.11)*r;}}}}
+}
+let crop=ss(.74,.9,fbm3(p*22.+B.seed.yxz,2))*ss(.55,.62,lie);
+lie+=crop*.012;
+lie=clamp(lie,.02,.98);
+h=clamp(h+(lie-lie0)*.8,0.,1.);
+}
 return vec4f(h,clamp((cloud-.5)*2.+.5,0.,1.),detail,lie);}`;

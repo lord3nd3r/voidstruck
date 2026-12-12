@@ -73,6 +73,14 @@ function vsHabitatMeshes(type, earth, ruined) {
     return groups;
 }
 
+// Arches stand on their lowest foot so no leg floats; rough ground is skipped so
+// the span is never buried. Returns the base height, or null to skip the site.
+function vsArchSite(height, x, z, sea) {
+    const feet=[height(x,z),height(x-6,z),height(x+6,z),height(x,z-6),height(x,z+6)];
+    const low=Math.min(...feet), high=Math.max(...feet);
+    return Number.isFinite(low) && low>=sea && high-low<3 ? low : null;
+}
+
 // Sampling cells in world coordinates keeps clusters stable as the camera moves.
 function vsHabitat(groups, place, height, occupied, seed, x, z, sea, quality) {
     const arch=groups.find(group=>group.family==="arch");
@@ -90,7 +98,7 @@ function vsHabitat(groups, place, height, occupied, seed, x, z, sea, quality) {
         if(y<sea || occupied(px,pz) || Math.abs(height(px+5,pz)-y)>2) continue;
         const angle=rand(4)*Math.PI*2;
         if(arch){
-            if(rand(3)<.095) place(arch,px,y,pz,.68+rand(5),angle,550,0,rand(6));
+            if(rand(3)<.095){const site=vsArchSite(height,px,pz,sea);if(site!==null) place(arch,px,site,pz,.68+rand(5),angle,550,0,rand(6));}
             continue;
         }
         if(rand(3)>(y<sea+8?.88:.22)) continue;

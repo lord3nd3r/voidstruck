@@ -39,7 +39,7 @@ Work locally on the playable build in `src/` and `play/`. Keep the single-file o
 - [x] Layer moving clouds, polar weather, vortices, storms, lightning and cloud shadows.
 - [x] Improve ocean reflections, shelves, coast foam, deep water, shallows and ice boundaries.
 - [x] Distinguish nightsides with Earth settlements, lava fissures, luminous crystal and living biomes, toxic and gas giant storms, and ice auroras.
-- [ ] Generate ridged mountains, valleys, erosion, craters, canyons, dunes, strata, outcrops, arches and calderas. Verify orbit, terrain, collisions, placement and landing agree.
+- [x] Generate ridged mountains, valleys, erosion, craters, canyons, dunes, strata, outcrops, arches and calderas. Verify orbit, terrain, collisions, placement and landing agree.
 - [x] Blend materials by height, slope, moisture, temperature, latitude and geology. Improve contact shadows and distant silhouettes.
 - [x] Tune terrain saturation. Try moss and slate for temperate worlds, deep teal and indigo for jungles, sandstone and rose for deserts, steel blue and white for ice, charcoal and orange for lava, olive and sulfur for toxic terrain, obsidian and amethyst for crystals.
 
