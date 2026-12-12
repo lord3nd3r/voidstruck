@@ -67,4 +67,4 @@ Work locally on the playable build in `src/` and `play/`. Keep the single-file o
 - [x] Progressively format sources, name functions and variables, document rendering uniforms, clarify dependencies and move compression to build time. Keep shader sources readable.
 - [x] Add regression coverage for save compatibility, seeded generation, progression, rendering and journey completion.
 - [x] Refresh stale build sizes and controls in player-facing documentation as menus evolve.
-- [ ] For each milestone, rebuild, run `node scripts/build.mjs --check` and `node scripts/verify.mjs`, and smoke-test Chrome/WebGPU. Review intentional shader changes before updating the lock.
+- [x] For each milestone, rebuild, run `node scripts/build.mjs --check` and `node scripts/verify.mjs`, and smoke-test Chrome/WebGPU. Review intentional shader changes before updating the lock.

@@ -4,6 +4,26 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Engineering: final milestone checks and shader-lock review
+
+**Why:** The last engineering item requires a rebuild, both checks and a Chrome/WebGPU smoke test for the milestone, with intentional shader changes reviewed before the lock is updated.
+
+**Verification:**
+- `node scripts/build.mjs` and `node scripts/build.mjs --check`: `play/index.html` is up to date (507,196 chars, 44 modules).
+- `node scripts/verify.mjs`: all checks passed. `node scripts/regression.mjs`: all 10 tests passed.
+- Muted headless Chrome with WebGPU on the integrated Radeon: all 24 shader modules compile with no warnings or errors, no validation errors, and the title screen renders. Chrome closed right after.
+
+**Shader-lock review (`5de6261..HEAD`).** Every lock update matches the shader-carrying files changed in that commit, and every shader change was intentional:
+- **Baseline:** all 7 locked parts were refreshed for the earlier uncommitted visual work (new climate and optics uniforms, skies, warp, bloom, surface and renderer lighting).
+- **Sunset and highlight lighting:** `surface/shaders.js` (sea glint) and `post/shaders-bloom.js` (highlight roll-off toward white and the jump flash).
+- **Dithering and edge smoothing:** `post/shaders-bloom.js` (triangular interleaved-gradient dither, F`AA-style edge smoothing).
+- **Oceans:** `surface/shaders.js` (depth, surf, reflections, sea ice) and `space/shaders-bodies.js` (orbit water tint).
+- **Terrain:** `space/shaders-bodies.js` (landforms in the surface bake) and `surface/shaders.js` (strata).
+- **Cities:** `surface/renderer.js`, but JavaScript only: buildings use the graded pad height. No WGSL changed. The part is locked because it carries shader source.
+- **Star surface:** `space/shaders-bodies.js` (fewer star-surface noise octaves).
+
+`shaders-shapes.js` never changed. All changes ship in `play/index.html`; nothing was deployed.
+
 ### GPU profiling on an integrated Radeon, and a lighter star surface
 
 **Why:** The checklist asked for measured frame times, memory, startup and quality switches in orbit, on approach, at ground level and in cities. A playtest also reported lag while refuelling beside a star.
