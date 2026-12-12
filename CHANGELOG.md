@@ -47,3 +47,14 @@ Synchronous pipeline creation blocks the main thread while the driver compiles l
 
 **Why**
 The full-resolution descent raymarch (up to 128 march steps, 7 bisection steps, a 16-step shadow march and cloud fbm) is the heaviest pass in the game. On integrated GPUs the old governor needed about 6 s of bad frames before it reacted, and it could only ever go down.
+
+### Early terrain heightfield readback
+
+**What changed**
+- The CPU copy of a world's heightfield (a `1024×512×8 B` ≈ 4 MB `copyTextureToBuffer` + `mapAsync` readback that collision and landing use) now starts **while you approach a planet or moon**. It begins as soon as the ship is in surface-entry range (`near.touch` / `near.moonOf`, the same test the descent trigger `O1` uses, and only for bodies with a surface). It no longer waits for the `descend` event.
+- Readbacks are now **deduplicated and cached per surface layer** (`vsTerrainCache`, an LRU of up to 4 layers). The approach prefetch, the `descend` handler and any repeat descents share one in-flight promise, so the same planet or moon is never read back twice in parallel. Landing again on a world you just left is instant.
+- The cache is invalidated whenever a layer is re-baked (`Ff`) and fully cleared when the renderer switches systems (`setSystem`). While the next system is still being pre-baked during a jump charge (`r0` pending), readbacks bypass the cache and prefetching pauses. This means a heightfield can never be paired with the wrong surface texture, and collision stays exactly consistent with what is drawn.
+- New renderer methods: `prefetchTerrain(target)` (fire-and-forget) and `vsReadTerrainNow(target)` (the original uncached readback). `readTerrain(target)` keeps its signature and now goes through the cache.
+
+**Why**
+The terrain only became available a few frames into the descent. Until it arrived, ground height fell back to a flat default, and the 4 MB GPU→CPU map plus the conversion of about 1M floats landed right at the start of the descent.
