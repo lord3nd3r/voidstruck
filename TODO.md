@@ -21,7 +21,7 @@ Work locally on the playable build in `src/` and `play/`. Keep the single-file o
 - [x] Compare colored highlights, sunsets, stars and jump flashes in-game with fixed camera positions.
 - [x] Tune multiscale bloom, exposure adaptation near stars, local star color grading, dark detail and vignette.
 - [x] Add gradient dithering and optional anti-aliasing. Check temporal stability in motion.
-- [ ] Profile integrated and discrete GPUs in orbit, on approach, at ground level and in cities. Measure frame time, memory, startup and quality transitions.
+- [x] Profile integrated and discrete GPUs in orbit, on approach, at ground level and in cities. Measure frame time, memory, startup and quality transitions.
 - [x] Offer Auto plus Low, Medium, High and Ultra presets. Benchmark 62%, 80%, 100% and native rendering. Tune bloom, scattering, vegetation, shadows, clouds, lensing, reflections and particles per tier.
 
 ## 3. Space and exceptional encounters

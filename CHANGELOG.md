@@ -4,6 +4,39 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### GPU profiling on an integrated Radeon, and a lighter star surface
+
+**Why:** The checklist asked for measured frame times, memory, startup and quality switches in orbit, on approach, at ground level and in cities. A playtest also reported lag while refuelling beside a star.
+
+**New tool:** `node scripts/profile.mjs` (zero dependencies) drives the built `play/index.html` in muted headless Chrome with WebGPU on Vulkan, with vsync and the frame cap turned off so it shows real cost. It records:
+- startup and pipeline creation;
+- per-scene frame times (avg, p50, p95, max), JS heap, and live GPU buffer and texture bytes;
+- preset switches;
+- non-black pixel checks from DevTools screenshots;
+- every WebGPU compile message, validation error and device loss.
+
+Options: `--only=sun` for a quick refuelling check, `--cold-driver-cache`, `--cpu-profile` and `--out=dir` for screenshots. The scenes are reached through the game's own rules: Continue, real atmospheric entry at Earth, then moving the descent to ground level and to an Earth city.
+
+**Measured on SER** (AMD integrated Radeon, Vega/GCN-5, Mesa RADV, Chrome headless at 1366x768, High preset, smooth edges on). There is no discrete GPU on this machine, so discrete numbers are not available here.
+
+| Scene | avg ms | p50 | p95 | Screen check (mean / lit share) |
+|---|---|---|---|---|
+| Title | 2.6 | 2.1 | 3.5 | 42 / 0.36 |
+| Orbit (Sol, flight) | 2.4 | 2.1 | 4.1 | 14 (space) / 0.36 |
+| Star refuelling, 1.35 star radii | 2.1 | 2.1 | 3.4 | 117 / 1.00 |
+| Star refuelling, Low preset | 0.9 | 0.8 | 2.2 | 114 / 1.00 |
+| Approach (entry, ~680 m) | 24.9 | 24.3 | 28.1 | 101 / 0.89 |
+| Ground (~180 m) | 20.5 | 20.0 | 24.2 | 45 / 0.89 |
+| Earth city (~210 m) | 20.6 | 20.3 | 26.1 | 121 / 0.89 |
+
+- **Startup:** first rendered title frame at 202 to 246 ms with a warm driver cache and 428 ms with the Mesa shader cache disabled. All 24 shader modules and 24 pipelines are created in 0.2 to 1.3 s warm and 2.3 s cold.
+- **Memory:** JS heap 5 to 6 MB in space and 39 to 55 MB on a surface. Live GPU buffers and textures are about 59 MB in space and about 100 MB on a surface (38 MB of it surface buffers).
+- **Quality switches in the city:** Low, Medium, High, Ultra and back to High each settle within 10 frames in 0.24 to 0.29 s, with a worst single frame of 27 to 46 ms. GPU memory goes 92, 96, 100 and 100 MB and stays at 100 MB when switching back, so nothing leaks. There were no validation errors and no device loss.
+- **Black screenshot:** not a render bug. Every scene captured through DevTools has real pixels (approach mean 101, 89% lit). The black frame seen earlier was Chrome's own screenshot path, which does not read the WebGPU canvas.
+- **Approach is the heaviest view:** about 25 to 30 ms at altitude against about 20 ms at ground level. The cost barely changes between Low (62% scale) and Ultra, so it is not fill rate. The time is spent waiting on the GPU in `getCurrentTexture`, which points to geometry or pass cost rather than pixel shading; this needs a follow-up. One cold run also showed a single 3.7 s stall at the moment of entry that did not recur, even with the driver cache disabled.
+
+**Star surface:** the star body shader evaluated 18 octaves of value noise per pixel (granulation, flow, filaments and spots), and close-up refuelling fills much of the screen with it. Flow now uses 2 octaves per axis instead of 3, and spots 2 instead of 3. Granulation and filaments scale with the quality tier and drop octaves that would be smaller than a pixel, using the screen-space footprint. That gives 15 octaves at High and Ultra and 11 at Low, with less shimmer when the star is small on screen. At 1366x768 on SER, refuelling already ran at 2.1 ms before and after (unchanged within noise), so the lag in the playtest is not explained by star fill rate at this resolution. The saving matters at higher internal resolutions. Shader lock refreshed for `shaders-bodies.js`. All 24 shader modules compile with no warnings or errors.
+
 ### Cities: graded foundations, ring highway, bridges and harbours
 
 **Why:** On sloped ground, city blocks sat at the height of their centre point, so downhill corners floated and uphill doors sank into the hill. The city also had no road links between its districts beyond the street grid, and the coast had only the two east and west port causeways.

@@ -247,6 +247,7 @@ node scripts/build.mjs           # rebuild play/index.html from src/ (determinis
 node scripts/build.mjs --check   # fail if play/index.html is out of date
 node scripts/verify.mjs          # bundle integrity and shader lock
 node scripts/regression.mjs      # saves, routes, progression, endings and rendering data
+node scripts/profile.mjs         # headless Chrome/WebGPU frame times, memory, startup and preset switches (muted)
 ```
 
 These scripts need only Node 18 or later. `verify.mjs` checks that:
