@@ -4,6 +4,51 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Custom galaxy seeds & modding hooks (`window.VOIDSTRUCK`)
+
+**Why:** Every journey ran on galaxy seed `1`, so runs couldn't be shared or varied. Modders also had no supported way into the 12 bundled `gen/*` and `rules/*` modules.
+
+**What changed: seeds**
+- New helpers:
+  - `vsParseSeed()`: blank gives `null` (random). Integer text from 0 to 4294967295 is used as is. Anything else is hashed by `vsHashSeed()` (FNV-1a 32 over UTF-8, so `"hello world"` gives `0xd58b3fa7`).
+  - `vsRandomSeed()`: `crypto.getRandomValues`, falling back to `Math.random`.
+  - `vsCopy()`: clipboard copy, with a manual fallback note.
+- **Title screen:** `vsSeedInput()` adds a **GALAXY** row with a text box, **Random** and **Copy**. A live note shows the next galaxy and the current one. **New journey** now calls `E(T.vsSeed())`, and `p()` passes the seed to `Tl(seed, …)`. With no seed it still uses `ci` (1) for the title-screen background game.
+- **Pause menu:** `vsSeedRow()` adds a **GALAXY** row with the active seed and **Copy seed**. The journey screen (`Q`) adds a **Galaxy seed** line, marked "classic" for seed 1.
+- Key presses typed into text fields are now ignored by the game input (`vsTyping()` in the `mh` keydown handler), so typing a seed doesn't open maps or toggle mutes.
+- The cached job-destination name (`nu`) is now keyed by seed and destination, so a new galaxy can't show an old name.
+- **Saves and backups are unchanged.** `seed` was already saved and checked (`Number.isInteger`), and older saves load on seed 1.
+
+**What changed: modding hooks**
+- `vsInstallMods()` runs once, just before boot, and defines a frozen `window.VOIDSTRUCK`. It contains:
+  - `modules` with the 12 modules under friendly names
+  - `hooks`, `seed`, `state()`, `snapshot()` (a deep copy via `Eh`), `settings()` (a copy), `screen()`
+  - `on`, `off` and `once` (with a `"*"` wildcard)
+  - `override`, `vanilla`, `restoreAll` and `ready`
+- **Overrides:** `VS_HOOKS` lists 14 generator and rule functions with getters and setters. `override()` really rebinds them inside the game's scope, so all internal callers (renderer, maps, save checks) see the change.
+  - Overrides stack in order.
+  - Every layer runs inside a try/catch that falls back to the layer below and warns once.
+  - Bad factories are skipped.
+  - Undo and `restoreAll()` rebuild the stack, or put the vanilla function back.
+- **Events:** `vsEmit()` runs for every game event after the game's own handlers, and for `screen`, `newGame` and `ready`. A listener that throws is caught. With no listeners it returns at once.
+- **Loading mods:** `window.VOIDSTRUCK_MODS` functions queued before load run when the game is ready (`vsModsAttach(u, s)` after the start screen shows). After that, `VOIDSTRUCK_MODS.push(fn)` still works.
+- With no mods loaded, no game function is replaced and no listener runs.
+
+**Verification:** `node --check` and a full parse pass, and the HTML structure checks pass. New Node tests run the whole game script in a sandbox with browser stubs. They check:
+- seed parsing and hashing, including the FNV reference values, the bounds and trimming
+- that the same seed gives identical stars and systems, and different seeds give different galaxies, for seeds 0, 1, 42, 2³²−1, text and random seeds
+- new-game save/load round trips that come back byte-identical
+- that old saves load and non-integer seeds are still rejected
+- that the API and all 12 modules are frozen
+- override stacking, fallback when an override throws, bad factories, undo and `restoreAll`
+- that a name override reaches the star generator
+- event delivery, the wildcard, `once` and isolation of throwing listeners
+- the order of the `ready` and `VOIDSTRUCK_MODS` queue, and that `snapshot` and `settings` are copies
+- that with no mods everything stays vanilla
+- the typing guard
+
+The Task 1 tests still pass.
+
 ### Audio controls, crossfades & accessibility
 
 **Why:** Long sessions needed a way to see which piece is playing, smoother music changes, quick mutes, and readable text on any screen.

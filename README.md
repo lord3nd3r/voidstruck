@@ -122,6 +122,102 @@ Two new tower shapes, the set-back spire and the twin tower, are built for all t
 
 Changes apply as soon as you click. They are saved in your settings (`voidstruck.play.settings.v1`) as `muteMusic`, `muteSfx`, `uiScale` and `contrast`. Older settings load with the defaults (not muted, 100%, normal contrast). Bad values, for example a text size outside 85% to 150%, fall back to the defaults. Settings in imported backups go through the same check.
 
+## Galaxy seeds and modding (this fork)
+
+### Custom galaxy seeds
+
+Every galaxy is built from one 32-bit number. The star field, the names, the systems, the stations, the raiders and the shard sites all come from it, through the game's integer hash `bt()` and its mulberry32-style generator `gt()`. Before this change every journey used seed `1`. Now you choose it.
+
+- **Title screen → GALAXY:** type a seed, then press **New journey**.
+  - **Whole numbers** from `0` to `4294967295` are used as they are. `1` is the classic galaxy.
+  - **Any other text** ("my friends' run", "voidstruck") is hashed into a 32-bit seed with FNV-1a, so the same text always gives the same galaxy.
+  - **Blank** gives a new random galaxy.
+  - **Random** fills in a random seed, and **Copy** copies the seed in the box (or the current journey's seed if the box is empty).
+  - The note under the box shows which galaxy the next journey will use, and which one you're in now.
+- **Journey screen (`Q`)** shows **Galaxy seed: N**. The **pause menu** has a **GALAXY** row with a **Copy seed** button.
+- To share a run, send the number. Anyone who starts a new journey with it gets the same galaxy. You always start at Sol, which is the same in every galaxy.
+- **Saves and backups:** the seed has always been part of the save (`seed`), so nothing changed. Older saves and backups load as they are, on seed `1`. Restarting from the menu sends you back to the title screen, where you pick the seed again.
+- Typing in the seed box doesn't trigger game keys (`M`, `Q`, `U`, `O`, …).
+
+### Modding hooks: `window.VOIDSTRUCK`
+
+The game exposes a frozen API object, `window.VOIDSTRUCK`. With no mods loaded, nothing changes: no listeners run and no functions are replaced. Load a mod from the browser console, a bookmarklet, or a `<script>` placed after the game's script. You can also queue mods before the game loads:
+
+```html
+<script>
+  window.VOIDSTRUCK_MODS = [api => console.log("galaxy", api.seed.current())];
+</script>
+```
+
+Each queued function runs once the game is ready. `VOIDSTRUCK_MODS.push(fn)` keeps working after that.
+
+**What it gives you**
+
+| Member | What it does |
+|---|---|
+| `version` | `"1.8-fork.tier3"` |
+| `modules` | The 12 source modules, frozen, under friendly names (table below) |
+| `hooks` | The list of functions you can override |
+| `seed` | `parse(text\|number)`, `hash(text)`, `random()`, `classic` (`1`), `current()` |
+| `state()` | The live game object (`null` before the game starts). Treat it as read-only. |
+| `snapshot()` | A deep copy of the game in save format, safe to inspect or change |
+| `settings()` | A copy of the player's settings |
+| `screen()` | The current screen: `"title"`, `"flight"`, `"pause"`, `"map"`, … |
+| `on(name, fn)`, `off(name[, fn])`, `once(name, fn)` | Subscribe to events. `on` returns an unsubscribe function. |
+| `override(hook, original => replacement)` | Wrap a generator or rule. Returns an undo function. |
+| `vanilla(hook)`, `restoreAll()` | Get the untouched original, or remove every override |
+| `ready(fn)` | Run `fn(api)` once the game has started |
+
+**Modules**
+
+| Module | Functions |
+|---|---|
+| `gen/rng` | `hash(a, b, c, d)` (`bt`), `rng(seed)` (`gt`, returns a 0–1 generator) |
+| `gen/names` | `word(seed)`, `starName(seed, starId)`, `planetName(starName, index)`, `stationName(seed, index)` |
+| `gen/galaxy` | `density(x, y)`, `region(seed, x, y)`, `cell(seed, cx, cy)`, `hasStation(seed, star)`, `starsNear(seed, x, y, radius)`, `star(seed, id)`, `sol()`, `startStar(seed, angle)` |
+| `gen/system` | `system(seed, star)`, `solSystem(star)`, `orbit(body, tick)` |
+| `rules/constants` | `GALAXY_SEED` / `CLASSIC_SEED` (1), `DT` (1/60 s), `SEED_MAX` |
+| `rules/combat` | `raiderCount(seed, star)`, `raiderType(seed, star, i)` |
+| `rules/state` | `newGame(seed, angle, opening)`, `serialize(game)`, `deserialize(json)` (returns `null` when the save is invalid) |
+| `rules/story` | `progress(game)`: shards, black holes and bases done |
+| `rules/trade` | `sellPrice(game, goods)`, `jobs(game)` |
+| `rules/things` | `noise(seed, x, y)` |
+| `rules/foot` | `groundHeight(game, x, z)` |
+| `rules/descent` | `terrainHeight(game, x, z)` |
+
+**Hooks you can override:** `gen/names.word`, `gen/names.starName`, `gen/names.planetName`, `gen/names.stationName`, `gen/galaxy.density`, `gen/galaxy.region`, `gen/galaxy.cell`, `gen/galaxy.hasStation`, `gen/system.system`, `rules/combat.raiderCount`, `rules/combat.raiderType`, `rules/state.newGame`, `rules/trade.sellPrice`, `rules/trade.jobs`.
+
+An override replaces the function inside the game, so every internal caller uses it, including the renderer, the maps and save checking. Overrides stack in the order you add them, and each one gets the version below it as `original`.
+
+Overrides are guarded:
+- If your replacement throws, that call uses the version below it, and the console shows one warning.
+- A factory that throws, or doesn't return a function, is skipped.
+- `undo()` or `restoreAll()` puts things back.
+
+Galaxy generators must stay deterministic: same inputs, same output. Save checking regenerates stars and systems, so a save made under a mod that changes generation may not load without that mod.
+
+**Events:**
+- Every game event: `arrive`, `jumpCharge`, `jumpGo`, `wormNear`, `wormhole`, `dock`, `scanDone`, `rareFind`, `raiderDown`, `descend`, `landed`, `stepOut`, `base`, `basePay`, `shard`, `holeScanned`, `stranded`, `journeyEnd`, `ascend`, …
+  - These call `listener(game)`.
+- The fork's own events:
+  - `screen` → `listener(screenName)`
+  - `newGame` → `listener(game)`
+  - `ready` → `listener(api)`
+- `"*"` receives everything as `listener(eventName, payload)`.
+- A listener that throws is logged once and can't break the game loop.
+
+```js
+const V = window.VOIDSTRUCK;
+V.on("arrive", g => console.log("Arrived at", g.systemRef.name, "in galaxy", g.seed));
+// Rename every star (both maps and the HUD use this)
+const undo = V.override("gen/names.starName", orig => (seed, id) => "✦ " + orig(seed, id));
+// Twice as many raiders, capped at 4
+V.override("rules/combat.raiderCount", orig => (seed, star) => Math.min(4, orig(seed, star) * 2));
+// Look at a galaxy without starting it
+const near = V.modules["gen/galaxy"].starsNear(V.seed.parse("my friends' run"), 0, 0, 60);
+undo(); // or V.restoreAll()
+```
+
 ## How it was made
 
 This is about the original. Voidstruck is one HTML file of 299 kB (about 114 kB compressed). It uses no game engine, no libraries and no asset files: there are no images, models or sound files to load, because there aren't any. Everything is computed while you play.
@@ -162,7 +258,7 @@ Sent compressed, as web servers do, the whole game is about 114 kB.
 
 ## Controls
 
-The title screen lists every key. The short version: mouse to steer, `W` `S` to thrust and brake, `Shift` to boost, `C` cruise drive, `F` scan and dock, `M` galaxy map, `N` system map, `J` jump, `Q` your journey, `Esc` menu, `U` mute music, `O` mute sound effects. Text size and high contrast are in the menu.
+The title screen lists every key. The short version: mouse to steer, `W` `S` to thrust and brake, `Shift` to boost, `C` cruise drive, `F` scan and dock, `M` galaxy map, `N` system map, `J` jump, `Q` your journey, `Esc` menu, `U` mute music, `O` mute sound effects. Text size and high contrast are in the menu. The galaxy seed is on the title screen, and modders can use `window.VOIDSTRUCK` (see "Galaxy seeds and modding").
 
 ## Licence
 
