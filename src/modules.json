@@ -422,6 +422,18 @@
       "module": "next/src/ui/station"
     },
     {
+      "file": "src/ui/graphics.js",
+      "module": "next/src/ui/settings"
+    },
+    {
+      "file": "src/ui/exploration.js",
+      "module": "next/src/ui/journey"
+    },
+    {
+      "file": "src/render/surface/habitat.js",
+      "module": "next/src/render/surface"
+    },
+    {
       "file": "src/main.js",
       "module": "next/src/main"
     },

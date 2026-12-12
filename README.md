@@ -19,7 +19,7 @@ There are two versions, side by side at [voidstruck.com](https://voidstruck.com/
 | | | |
 |---|---|---|
 | **[The original](https://voidstruck.com/original/)** | v1.0 · 299 kB | The game as it launched: one HTML file, under 300 kB. It is frozen, and only changes to fix a bug or a line of text. |
-| **[The new version](https://voidstruck.com/play/)** | v1.8 · 342 kB | The same journey, still growing: improved look and updated story, no size limit. It picks up the journey you began in the original. |
+| **[The new version](https://voidstruck.com/play/)** | v1.8 · single file | The same journey, still growing: improved look and updated story, no size limit. It picks up the journey you began in the original. |
 
 Each keeps its own saved journey, so playing one never changes the other.
 
@@ -64,7 +64,7 @@ In the new version (`play/`) the ships are no longer only a look. Each class cha
 - **Heat taken** scales how fast a star's corona heats the hull while refuelling.
 - **Jump range** scales the longest jump. Since a jump's fuel cost is its distance divided by four times the range, a longer range also makes each jump cheaper.
 
-The ship picker on the title screen and in the pause menu shows each class's role under its name, a tooltip with its numbers, and a line describing the selected ship. The journey screen (`Q`) shows your ship class, and its jump range and hold figures include the class bonus. You can switch ships from the menu at any time, and the stats follow the ship you fly. Saves are unchanged: the class is part of your settings, as before. Cargo already in the hold is never lost when you switch to a smaller hold; you just can't load more until there is room.
+The ship picker in **Ship hangar**, **New journey** and the pause menu shows each class's role under its name, a tooltip with its numbers, and a line describing the selected ship. The journey screen (`Q`) shows your ship class, and its jump range and hold figures include the class bonus. You can switch ships from the menu at any time, and the stats follow the ship you fly. Saves are unchanged: the class is part of your settings, as before. Cargo already in the hold is never lost when you switch to a smaller hold; you just can't load more until there is room.
 
 ## Wormhole slingshots (this fork)
 
@@ -74,7 +74,7 @@ Fly into the corona of a black hole or a pulsar and its pull can throw you acros
 - **Logged on the galaxy map.** Every slingshot is drawn as a dashed violet arc with an arrowhead, from the star that threw you to the star where you came out, with a ring at the origin. The newest arc is the brightest. The map key has a **wormhole slingshot** entry, the map title shows how many you have logged, and the star info reads "reached by slingshot" or "slingshot origin". The journey screen (`Q`) lists your slingshots and the longest one. The log is saved with your journey (the last 40).
 - **Bonus anomaly data.** Each slingshot adds scans to sell: 1 common reading, plus 1 for every 30 ly thrown, up to 4 in all. The first slingshot out of any given star also gives **1 rare reading**. The "Thrown clear" message shows the distance and what you earned. Sell the data at any station, like other scans.
 
-Older saves load as they are, with an empty slingshot log.
+The map keeps the last 40 slingshots. A separate list remembers which origins already gave rare data. Older saves start with the origins still present in their map log. Earlier entries that have already rolled off cannot be recovered.
 
 ## Biome-tied bases and deeper cities (this fork)
 
@@ -102,7 +102,7 @@ Two new tower shapes, the set-back spire and the twin tower, are built for all t
 
 ## Sound and accessibility (this fork)
 
-**Now playing.** When one of the 10 written pieces starts, a small "♪ NOW PLAYING" tag fades in at the top left under the `Esc` hint, shows the title for about 9 seconds, then fades out. When the game goes back to the procedural star music it says "Star song · procedural" for 5 seconds. It stays visible while the game is paused, and it shows nothing during the silent rest between plays, when music is muted, or when the music volume is 0. It does not show over the maps.
+**Now playing.** When one of the 10 written pieces starts, a small "♪ NOW PLAYING" tag fades in below the location display, shows the title for about 9 seconds, then fades out. When the game goes back to the procedural star music it says "Star song · procedural" for 5 seconds. It stays visible while the game is paused, and it shows nothing during the silent rest between plays, when music is muted, or when the music volume is 0. It does not show over the maps.
 
 **Smooth crossfades.** Moving between the procedural star music and a written piece (or from one piece to another) is now a 3-second linear crossfade. Before, the old piece was cut off in about 0.3 s and the new one took about 5 s to come in. Every fade first holds the current gain, then ramps, so there are no clicks. Bad values are clamped, so a gain can never become NaN.
 
@@ -115,9 +115,9 @@ Two new tower shapes, the set-back spire and the twin tower, are built for all t
 
 `M` and `N` were already taken by the galaxy and system maps, and `Shift` is boost, so the mutes use `U` and `O`. No other control uses those two keys. Each press shows a short message ("Music muted · press U to unmute"). The keys work during flight, on foot, on the title screen and in the menus. Muting keeps your volume level, and moving a volume slider unmutes that channel. Both mutes are also checkboxes in the menu, and they stay in step with the keys.
 
-**Text size and high contrast.** The title screen and the pause menu now have:
+**Text size and high contrast.** Open **Settings** on the main menu or pause during flight to adjust these options.
 
-- **TEXT**: 85%, 100%, 115%, 130% or 150%. This scales the HUD (bars, target panel, messages, maps hint, now-playing tag) and the title and pause menus. Menus still shrink to fit small windows.
+- **TEXT**: 85%, 100%, 115%, 130% or 150%. This scales the HUD (bars, target panel, messages, maps hint, now-playing tag) and the title and pause menus. Menu content wraps and scrolls to preserve the selected size in small windows.
 - **VIEW · High contrast**: brighter text and borders, darker panels behind the HUD and menus, and stronger text shadows.
 
 Changes apply as soon as you click. They are saved in your settings (`voidstruck.play.settings.v1`) as `muteMusic`, `muteSfx`, `uiScale` and `contrast`. Older settings load with the defaults (not muted, 100%, normal contrast). Bad values, for example a text size outside 85% to 150%, fall back to the defaults. Settings in imported backups go through the same check.
@@ -128,11 +128,11 @@ Changes apply as soon as you click. They are saved in your settings (`voidstruck
 
 Every galaxy is built from one 32-bit number. The star field, the names, the systems, the stations, the raiders and the shard sites all come from it, through the game's integer hash `bt()` and its mulberry32-style generator `gt()`. Before this change every journey used seed `1`. Now you choose it.
 
-- **Title screen → GALAXY:** type a seed, then press **New journey**.
+- **New journey → GALAXY** lets you type a seed before pressing **Launch**.
   - **Whole numbers** from `0` to `4294967295` are used as they are. `1` is the classic galaxy.
   - **Any other text** ("my friends' run", "voidstruck") is hashed into a 32-bit seed with FNV-1a, so the same text always gives the same galaxy.
   - **Blank** gives a new random galaxy.
-  - **Random** fills in a random seed, and **Copy** copies the seed in the box (or the current journey's seed if the box is empty).
+  - **Random** fills in a random seed, and **Copy** copies the seed in the box. With an empty box, it copies your current seed or generates one if you have no saved journey.
   - The note under the box shows which galaxy the next journey will use, and which one you're in now.
 - **Journey screen (`Q`)** shows **Galaxy seed: N**. The **pause menu** has a **GALAXY** row with a **Copy seed** button.
 - To share a run, send the number. Anyone who starts a new journey with it gets the same galaxy. You always start at Sol, which is the same in every galaxy.
@@ -227,11 +227,11 @@ undo(); // or V.restoreAll()
 | Module (`next/src/…`) | Files | What lives there |
 |---|---|---|
 | `render/space` | `src/render/space/` `shaders-bodies.js` `shaders-sky.js` `shaders-shapes.js` `ships.js` `planets.js` `renderer.js` `camera.js` | Suns, planets, rings, nebula and starfield shaders, planet texture bakes, ship designs and ship bake, raiders/particles/shapes, the space camera and the per-frame space renderer (`ih`) |
-| `render/surface` | `src/render/surface/` `districts.js` `shaders.js` `meshes.js` `renderer.js` `governor.js` | Descent raymarch shaders, procedural surface/city meshes, the five city districts, the 3D surface renderer (`Kd`), and the adaptive descent quality governor |
+| `render/surface` | `src/render/surface/` `districts.js` `habitat.js` `shaders.js` `meshes.js` `renderer.js` `governor.js` | Descent raymarch shaders, procedural surface/city meshes, the five city districts, the 3D surface renderer (`Kd`), and the adaptive descent quality governor |
 | `render/post` | `src/render/post/` `shaders-bloom.js` `shaders-warp.js` | Bright pass, separable bloom blur, HDR composite, and the jump-warp lanes pass |
 | `render/gpu` | `src/render/gpu/` `device.js` `prelude.js` | WebGPU bootstrap, the async pipeline helper `vsPipe`, and the shared WGSL prelude (`Globals` struct, fullscreen vertex shader) |
 | `audio/*` | `src/audio/` `sfx.js` `music.js` `synth.js` `soundtrack.js` `controller.js` | Sound effects, procedural star music, synth voices and song renderer, the 10 written pieces, and the audio engine (bus, reverb, crossfades, now playing, mutes) |
-| `ui/*` | `src/ui/` `hud.js` `title/` `pause.js` `station.js` `journey/` `galaxy-map.js` `system-map.js` `settings/` `home.js` `input.js` | HUD, title screen and ship picker, pause menu, station, logbook and journey, both maps, the settings/backup/seed/accessibility rows, the ending screen, and input |
+| `ui/*` | `src/ui/` `graphics.js` `exploration.js` `hud.js` `title/` `pause.js` `station.js` `journey/` `galaxy-map.js` `system-map.js` `settings/` `home.js` `input.js` | HUD, title screen and ship picker, pause menu, station, logbook and journey, both maps, the settings/backup/seed/accessibility rows, the ending screen, and input |
 | `gen/*`, `rules/*` | `src/gen/`, `src/rules/` | The original bundled generators and rules, plus this fork's `rules/ships`, `rules/wormholes`, `rules/bases` |
 | `sim/*` | `src/sim/` | Flight physics, docking, jump drive, scanning and the per-tick step |
 | `core/*`, `main`, `mods` | `src/core/`, `src/main.js`, `src/mods.js` | Module registry, aliases, fixed-step loop, save codec and store, boot/main loop, and the `window.VOIDSTRUCK` modding API |
@@ -245,10 +245,11 @@ Page markup and CSS live in `src/index.template.html` and `src/styles/main.css`.
 ```sh
 node scripts/build.mjs           # rebuild play/index.html from src/ (deterministic)
 node scripts/build.mjs --check   # fail if play/index.html is out of date
-node scripts/verify.mjs          # full check suite
+node scripts/verify.mjs          # bundle integrity and shader lock
+node scripts/regression.mjs      # saves, routes, progression, endings and rendering data
 ```
 
-Both scripts need only Node 18 or later. `verify.mjs` checks that:
+These scripts need only Node 18 or later. `verify.mjs` checks that:
 - the build is deterministic and matches the committed `play/index.html`
 - there is exactly one `<style>`, one `<script>` and one `#err`, and the file ends in `</html>`
 - there are no external scripts or imports, and the inline script parses with `vm.Script`
@@ -260,9 +261,11 @@ If you change a shader on purpose, run `node scripts/verify.mjs --update-shader-
 
 At runtime, the module map can be read through `window.VOIDSTRUCK.layout`. It is a frozen list of `{ id, files, bytes }`, one entry per module, for tools and mods.
 
-### What this sets up
+### Renderer and test notes
 
-Graphics work now has an obvious home. True black-hole gravitational lensing, for example, would be a new pass in `render/post` that bends the composited scene around a black hole's screen position. The black hole's position and mass would come from the space pass data in `render/space`. That work could be reviewed as a change to two small files, without touching the 380 kB bundle by hand. The shader lock and `build --check` catch accidental shader edits and stale builds.
+The space renderer packs twelve aligned four-float blocks in `render/gpu/prelude.js`. The last five come from `vsPackView` in `render/space/renderer.js`. The sky and distant bodies share the lens mapping. The ship and HUD stay in the foreground. Planet bake alpha supplies elevation for both terrain readback and surface rendering. Habitat meshes reuse the instance buffers and terrain sampler.
+
+The build compacts comments and whitespace in static WGSL templates marked `/*wgsl*/`. The lock covers the source files. The regression script runs the assembled game inside a local Node VM, before browser startup. Use a WebGPU browser for shader compilation and visual testing.
 
 ## How it was made
 
@@ -302,9 +305,25 @@ Roughly, in the file as it ships:
 
 Sent compressed, as web servers do, the whole game is about 114 kB.
 
+## Local play build
+
+Open [play/index.html](play/index.html) in a WebGPU browser. The [screenshots](screenshots/) folder contains numbered captures of the local build. The size breakdown above describes the frozen original.
+
+| Action | Control |
+|---|---|
+| Hide or restore flight instruments | `H` |
+| Freeze the scene and adjust zoom or exposure | `P` opens photo mode. Save PNG captures only the scene. Press `P` or `Esc` to return. |
+| Inspect a system | Press `M`, then click a star. Filter stations, hazards, objectives or visited systems. |
+| Preview a route home | Choose **Plot Sol**. The preview estimates fuel, stops, hazards and Earth years. Only the first jump is targeted. |
+| Review the trip | `Q` shows both clocks, the last 256 arrivals, scans by planet type, messages and upgrades. |
+
+The planner searches up to 128 jumps, favors scoopable stars and assumes refuelling at indicated stops. It can miss routes through sparse regions. Travel time counts regular jumps. The ship clock estimates four minutes per regular jump plus elapsed simulation time. Old saves have no timestamps for earlier messages.
+
+Settings and Pause include Auto, Low (62%), Medium (80%), High (100%) and Ultra (native), edge smoothing and reduced motion. The first three fixed presets scale the capped render size. Ultra uses the display pixel size up to the device limit. Auto adjusts detail during play. The operating system's reduced motion preference also applies.
+
 ## Controls
 
-The title screen lists every key. The short version: mouse to steer, `W` `S` to thrust and brake, `Shift` to boost, `C` cruise drive, `F` scan and dock, `M` galaxy map, `N` system map, `J` jump, `Q` your journey, `Esc` menu, `U` mute music, `O` mute sound effects. Text size and high contrast are in the menu. The galaxy seed is on the title screen, and modders can use `window.VOIDSTRUCK` (see "Galaxy seeds and modding").
+Open **Settings** or pause the game to see every key. The short version: mouse to steer, `W` `S` to thrust and brake, `Shift` to boost, `C` cruise drive, `F` scan and dock, `M` galaxy map, `N` system map, `J` jump, `Q` your journey, `Esc` menu, `U` mute music, `O` mute sound effects. Text size and high contrast are in the menu. The galaxy seed is under **New journey**, and modders can use `window.VOIDSTRUCK` (see "Galaxy seeds and modding").
 
 ## Licence
 

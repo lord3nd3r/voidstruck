@@ -4,6 +4,20 @@ Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/v
 
 ## Unreleased
 
+### Presentation, lighting, exploration and reliability pass (baseline)
+
+**Why:** A large batch of work from the development checklist (TODO.md) was sitting uncommitted. This entry records it as one baseline before the remaining checklist items land as separate commits.
+
+**What changed**
+- **Menus and HUD:** cinematic title screen with a live planet, drifting ship and left-aligned wordmark; Continue/New Journey/Ship Hangar/Settings/Credits; dedicated new-journey screen; large ship hangar previews with engine animation and class statistics; flight telemetry moved to the screen corners; cinematic HUD toggle and Photo Mode.
+- **Graphics:** new `src/ui/graphics.js` with Auto, Low, Medium, High and Ultra presets, render scale, edge smoothing and reduced motion; reworked HDR highlight curve, bloom, exposure adaptation and vignette.
+- **Space and planets:** layered skies, dust lanes and nebulae; ship lighting, navigation lights and exhaust signatures; black-hole lensing, photon ring and disk refinements; staged slingshots; atmosphere scattering, clouds, storms and nightside detail; terrain material blending and saturation tuning.
+- **Living worlds and cities:** new `src/render/surface/habitat.js` (arches, nurse logs, spores, city viaducts, ports, relays and shuttles); vegetation clustering, wildlife behaviour and district lighting.
+- **Navigation and story:** new `src/ui/exploration.js` with a multi-jump route planner (up to 128 jumps with fuel, refuels and hazards) and a redesigned Journey journal; galaxy map label, filter and inspector improvements; early shard pacing review.
+- **Reliability:** backup restore no longer half-applies when the settings write fails; first-time slingshot rewards persist outside the 40-entry map history with a save migration.
+- **Tooling:** sources reformatted for readability; new `scripts/regression.mjs` headless suite (saves, route previews, legacy migration, slingshot rewards, backup errors, shard pacing, endings and buffers); `scripts/shader-lock.json` refreshed for the reviewed shader changes; `TODO.md` checklist added.
+- Numbered local captures in `screenshots/*.png` stay out of git (`.gitignore`); the published `screenshots/*.jpg` are unchanged.
+
 ### Modular source tree and build (Tier 4)
 
 **Why:** The whole game lived in one minified 378 kB closure, so every renderer, audio or UI change meant editing one giant line by hand. That made graphics work, such as real black-hole lensing, risky to start.

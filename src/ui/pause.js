@@ -8,4 +8,51 @@
  * esbuild-bundled gen/* and rules/* modules), so top-level names are visible across
  * parts; do not rename them without updating every user. Edit, then rebuild.
  */
-function lu(e,t,n){const o=_t(`<div class="screen" hidden><div class="sheet"><h2>PAUSED</h2><div class="row"><label>MUSIC</label><input type="range" min="0" max="1" step="0.05" data-vol="music"></div><div class="row"><label>SOUND</label><input type="range" min="0" max="1" step="0.05" data-vol="sfx"></div><div class="row center"><button class="big" data-do="resume">Resume</button><button data-do="restart" class="danger">Start over</button></div></div></div>`),s=o.firstElementChild,a=o.querySelector("[data-do=restart]"),r=o.querySelector("[data-do=resume]"),c=Df(s,t,n.change),vsSR=vsSeedRow(n.gameSeed||(()=>null));s.insertBefore(s.lastElementChild,s.children[1]),s.insertBefore(vsSR.el,s.querySelector(".row.center")),s.classList.add("broad"),s.insertBefore(vsA11yRows(t,n.change),s.querySelector(".row.center")),s.appendChild(vsBackupRow(n.backup)),s.appendChild(_t(Sf)),s.appendChild(_t(Tf)),s.appendChild(_t(Rf));for(const l of o.querySelectorAll("[data-vol]"))l[$m]("input",()=>{t[l.dataset.vol]=+l.value,t[l.dataset.vol==="music"?"muteMusic":"muteSfx"]=!1,document.dispatchEvent(new Event("vssettings")),n.change()});let i=!1;return a[$m]("click",()=>{if(!i){i=!0,a[$p]="Really abandon this journey?";return}n.restart()}),r[$m]("click",()=>n.resume()),e.appendChild(o),{show(){i=!1,a[$p]="Start over",vsSR.refresh();for(const l of o.querySelectorAll("[data-vol]"))l.value=t[l.dataset.vol];c(),o.hidden=!1,r.focus()},hide(){o.hidden=!0}}}
+function lu(root, settings, actions) {
+    const screen = _t(`
+        <div class="screen" hidden>
+            <div class="sheet broad">
+                <header class="pause-heading"><h2>PAUSED</h2></header>
+                <div class="row center">
+                    <button class="big" data-do="resume">Resume</button>
+                    <button data-do="restart" class="danger">Start over</button>
+                </div>
+            </div>
+        </div>`);
+    const sheet = screen.firstElementChild;
+    const restart = screen.querySelector("[data-do=restart]");
+    const resume = screen.querySelector("[data-do=resume]");
+    const refreshShip = Df(sheet, settings, actions.change);
+    const seed = vsSeedRow(actions.gameSeed);
+    sheet.append(seed.el, vsVolumeRows(settings, actions.change),
+        vsGraphicsRows(settings, actions.change), vsA11yRows(settings, actions.change), vsBackupRow(actions.backup),
+        _t(Sf), _t(Tf), _t(Rf));
+
+    let confirming = false;
+    restart.addEventListener("click", () => {
+        if (confirming) {
+            actions.restart();
+            return;
+        }
+        confirming = true;
+        restart.textContent = "Really abandon this journey?";
+    });
+    resume.addEventListener("click", actions.resume);
+    root.appendChild(screen);
+    return {
+        show() {
+            confirming = false;
+            restart.textContent = "Start over";
+            seed.refresh();
+            refreshShip();
+            sheet.querySelector(".pause-heading").append(actions.track);
+            screen.hidden = false;
+            sheet.scrollTop = 0;
+            resume.focus({ preventScroll: true });
+        },
+        hide() {
+            if (!screen.hidden) root.append(actions.track);
+            screen.hidden = true;
+        }
+    };
+}

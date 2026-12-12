@@ -30,12 +30,21 @@ export function loadManifest() {
   return JSON.parse(read("src/modules.json"));
 }
 
+// Only opt-in static WGSL templates. Keep JS interpolation and block comments
+// out of this pass so the source and the assembled program stay equivalent.
+export function packShaderText(source) {
+  return source.replace(/\/\*wgsl\*\/`([^`]*)`/g, (match, shader) => {
+    if (shader.includes("${") || shader.includes("/*")) throw Error("Expected static WGSL");
+    return JSON.stringify(shader.replace(/\/\/[^\n]*/g, "").replace(/\s+/g, " ").trim());
+  });
+}
+
 export function build() {
   const m = loadManifest();
   const code = new Map();
   for (const p of [...m.outer, ...m.inner]) {
     if (code.has(p.file)) throw new Error(p.file + " is listed twice in src/modules.json");
-    code.set(p.file, stripHeader(read(p.file), p.file));
+    code.set(p.file, packShaderText(stripHeader(read(p.file), p.file)));
   }
   // Read-only module map, exposed to mods as window.VOIDSTRUCK.layout.
   const layout = m.modules.map(({ id }) => {
