@@ -31,3 +31,19 @@ Progress lived only in browser `localStorage`. Clearing site data, switching bro
 
 **Why**
 Synchronous pipeline creation blocks the main thread while the driver compiles large WGSL shaders, which hurts startup. A broken shader or pipeline used to show only in the developer console and left a black canvas. Now the player sees what went wrong.
+
+### Adaptive render quality during planetary descent
+
+**What changed**
+- A new descent quality governor, `vsDescentGov`, takes over the render-scale ladder (`gpu.quality` 2 → 1 → 0, which is a resolution scale of `1.0` → `0.8` → `0.62`) whenever the ship is descending to, or walking on, a surface (`game.descent`).
+- It keeps an exponential moving average of frame time (α = 0.1) and uses hysteresis:
+  - **Step down** one level when the average stays above **24 ms** (below about 42 fps) for 1.5 s.
+  - **Step back up** one level when the average stays below **18.5 ms** for 6 s, but never above the level you had before the descent began.
+  - After every change there is a 2 s cooldown with the average reset, so the scale cannot flicker.
+  - If a step up has to be undone within 8 s, step-ups are locked for the rest of that descent.
+- When you return to space, the pre-descent quality is restored exactly. The original one-way space governor (`kh`) then resumes as before; it no longer runs during descent.
+- The level that worked for the last descent is remembered, so the next descent starts there and does not stutter while it finds its level again.
+- There is no manual quality option in the game, so the baseline the governor respects is whatever level the game was already using.
+
+**Why**
+The full-resolution descent raymarch (up to 128 march steps, 7 bisection steps, a 16-step shadow march and cloud fbm) is the heaviest pass in the game. On integrated GPUs the old governor needed about 6 s of bad frames before it reacted, and it could only ever go down.
