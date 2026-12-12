@@ -1,0 +1,11 @@
+/**
+ * Voidstruck module: next/src/ui/title
+ * Part: title (inner scope, inside the game closure)
+ * Ship picker, start screen and title screen.
+ *
+ * Code below this header is copied verbatim into play/index.html by scripts/build.mjs,
+ * in the order listed in src/modules.json. Modules share one script scope (like the
+ * esbuild-bundled gen/* and rules/* modules), so top-level names are visible across
+ * parts; do not rename them without updating every user. Edit, then rebuild.
+ */
+function iu(e,t,n){const vsSI=vsSeedInput(n.gameSeed||(()=>null)),o=_t(`<div class="screen" hidden><div class="sheet"><h1>VOIDSTRUCK</h1><p class="tagline">A long way from Sol.</p><div class="row center"><button class="big" data-do="continue">Continue</button><button class="big" data-do="fresh">New journey</button></div><p class="note" hidden></p></div></div>`),s=o.firstElementChild,a=o.querySelector(".note"),r=o.querySelector("[data-do=continue]"),c=o.querySelector("[data-do=fresh]"),i=Df(s,t,n.change),l=_t('<div class="row"><label>MODE</label><button data-mode="0">Normal</button><button data-mode="1">Hardcore · one life</button></div>');s.appendChild(l);const f=_t('<div class="row"><label>GUIDE</label><label class="tick"><input type="checkbox"> Tutorial: show me tips as I play</label></div>'),d=f.querySelector("input");s.appendChild(f),d[$m]("change",()=>{t.tutorial=d.checked,n.change()}),s.appendChild(vsSI.el),s.classList.add("broad"),s.appendChild(vsA11yRows(t,n.change)),s.appendChild(vsBackupRow(n.backup)),s.appendChild(_t(Sf)),s.appendChild(_t(Tf)),s.appendChild(_t(Rf));let h=!1,p=!1;const u=()=>{for(const m of l.querySelectorAll("button"))m.classList.toggle("on",m.dataset.mode==="1"==!!t.hardcore)};return l[$m]("click",m=>{const b=m.target.closest("button");b&&(t.hardcore=b.dataset.mode==="1",u(),n.change())}),c[$m]("click",()=>{if(p&&!h){h=!0,c[$p]="Replace my journey?",c.classList.add("danger");return}n.fresh()}),r[$m]("click",()=>n.continue()),e.appendChild(o),{vsSeed:()=>vsSI.value(),show(m,b){vsSI.refresh(),p=m,h=!1,c[$p]="New journey",c.classList.remove("danger"),r.hidden=!m,a.hidden=!b,a[$p]=b||"",i(),u(),d.checked=t.tutorial!==!1,o.hidden=!1,(m?r:c).focus()},hide(){o.hidden=!0}}}

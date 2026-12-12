@@ -1,0 +1,11 @@
+/**
+ * Voidstruck module: next/src/ui/settings
+ * Part: helpers (inner scope, inside the game closure)
+ * Settings helpers and rows: text scale, volumes, mute keys, galaxy seed input, now-playing toggle, high contrast and save backup rows.
+ *
+ * Code below this header is copied verbatim into play/index.html by scripts/build.mjs,
+ * in the order listed in src/modules.json. Modules share one script scope (like the
+ * esbuild-bundled gen/* and rules/* modules), so top-level names are visible across
+ * parts; do not rename them without updating every user. Edit, then rebuild.
+ */
+var VS_UI_SCALES=[.85,1,1.15,1.3,1.5],VS_UI_MIN=.85,VS_UI_MAX=1.5,VS_MUTE_KEYS={KeyU:"vsMuteMusic",KeyO:"vsMuteSfx"};function vsScaleOf(e){return typeof e=="number"&&Number.isFinite(e)&&e>=VS_UI_MIN&&e<=VS_UI_MAX?Math.round(e*20)/20:1}function vsVol(e,t){const n=e&&typeof e[t]=="number"&&Number.isFinite(e[t])?Math.max(0,Math.min(1,e[t])):0;return e&&e[t==="music"?"muteMusic":"muteSfx"]===!0?0:n}var VS_SEED_MAX=4294967295;function vsHashSeed(e){let t=2166136261;for(const n of new TextEncoder().encode(String(e)))t^=n,t=Math.imul(t,16777619);return t>>>0}function vsParseSeed(e){if(typeof e=="number")return Number.isInteger(e)&&e>=0&&e<=VS_SEED_MAX?e:null;if(typeof e!="string")return null;const t=e.trim();if(!t)return null;if(/^\d{1,10}$/.test(t)){const n=Number(t);if(n<=VS_SEED_MAX)return n}return vsHashSeed(t)}function vsRandomSeed(){try{return crypto.getRandomValues(new Uint32Array(1))[0]>>>0}catch{return Math.floor(Math.random()*4294967296)>>>0}}async function vsCopy(e){try{if(navigator.clipboard&&navigator.clipboard.writeText)return await navigator.clipboard.writeText(e),!0}catch{}return!1}function vsTyping(e){const t=e&&e.target;return!!t&&(t.tagName==="TEXTAREA"||t.isContentEditable===!0||t.tagName==="INPUT"&&/^(text|search|number|email|url|password)$/i.test(t.type||"text"))}function vsMuteKey(e){return e==="vsMuteMusic"?"muteMusic":e==="vsMuteSfx"?"muteSfx":null}function vsMuteText(e,t){const n=e==="muteMusic"?["Music","U"]:["Sound effects","O"];return n[0]+(t?" muted · press "+n[1]+" to unmute":" on · press "+n[1]+" to mute")}

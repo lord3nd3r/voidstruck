@@ -218,6 +218,52 @@ const near = V.modules["gen/galaxy"].starsNear(V.seed.parse("my friends' run"), 
 undo(); // or V.restoreAll()
 ```
 
+## Source layout and building (this fork)
+
+`play/index.html` is still one self-contained static file: no dependencies, no network fetches, no ES module imports, so it works from any static web server or straight off disk. Since Tier 4 it is **built** from named source modules under `src/`, laid out to match the `next/src/gen/*` and `next/src/rules/*` modules that were already bundled inside it.
+
+### Module map
+
+| Module (`next/src/…`) | Files | What lives there |
+|---|---|---|
+| `render/space` | `src/render/space/` `shaders-bodies.js` `shaders-sky.js` `shaders-shapes.js` `ships.js` `planets.js` `renderer.js` `camera.js` | Suns, planets, rings, nebula and starfield shaders, planet texture bakes, ship designs and ship bake, raiders/particles/shapes, the space camera and the per-frame space renderer (`ih`) |
+| `render/surface` | `src/render/surface/` `districts.js` `shaders.js` `meshes.js` `renderer.js` `governor.js` | Descent raymarch shaders, procedural surface/city meshes, the five city districts, the 3D surface renderer (`Kd`), and the adaptive descent quality governor |
+| `render/post` | `src/render/post/` `shaders-bloom.js` `shaders-warp.js` | Bright pass, separable bloom blur, HDR composite, and the jump-warp lanes pass |
+| `render/gpu` | `src/render/gpu/` `device.js` `prelude.js` | WebGPU bootstrap, the async pipeline helper `vsPipe`, and the shared WGSL prelude (`Globals` struct, fullscreen vertex shader) |
+| `audio/*` | `src/audio/` `sfx.js` `music.js` `synth.js` `soundtrack.js` `controller.js` | Sound effects, procedural star music, synth voices and song renderer, the 10 written pieces, and the audio engine (bus, reverb, crossfades, now playing, mutes) |
+| `ui/*` | `src/ui/` `hud.js` `title/` `pause.js` `station.js` `journey/` `galaxy-map.js` `system-map.js` `settings/` `home.js` `input.js` | HUD, title screen and ship picker, pause menu, station, logbook and journey, both maps, the settings/backup/seed/accessibility rows, the ending screen, and input |
+| `gen/*`, `rules/*` | `src/gen/`, `src/rules/` | The original bundled generators and rules, plus this fork's `rules/ships`, `rules/wormholes`, `rules/bases` |
+| `sim/*` | `src/sim/` | Flight physics, docking, jump drive, scanning and the per-tick step |
+| `core/*`, `main`, `mods` | `src/core/`, `src/main.js`, `src/mods.js` | Module registry, aliases, fixed-step loop, save codec and store, boot/main loop, and the `window.VOIDSTRUCK` modding API |
+
+Page markup and CSS live in `src/index.template.html` and `src/styles/main.css`. The order of every part is listed in `src/modules.json`.
+
+**How the modules connect:** the parts are joined into one script scope, the same way esbuild already joined `gen/*` and `rules/*`. That means the GPU device, render targets, uniforms and app state are shared exactly as before. No runtime boundary was added, so WebGPU bindings and the timing of every pass are unchanged. The code is still the original minified code with its short names, now split by subsystem. Each file starts with a header comment saying what it holds. The build strips that comment.
+
+### Rebuilding and verifying
+
+```sh
+node scripts/build.mjs           # rebuild play/index.html from src/ (deterministic)
+node scripts/build.mjs --check   # fail if play/index.html is out of date
+node scripts/verify.mjs          # full check suite
+```
+
+Both scripts need only Node 18 or later. `verify.mjs` checks that:
+- the build is deterministic and matches the committed `play/index.html`
+- there is exactly one `<style>`, one `<script>` and one `#err`, and the file ends in `</html>`
+- there are no external scripts or imports, and the inline script parses with `vm.Script`
+- every `src/**/*.js` file is listed exactly once
+- the required modules are registered
+- no WGSL source has changed, using sha256 of every shader-carrying part in `scripts/shader-lock.json`
+
+If you change a shader on purpose, run `node scripts/verify.mjs --update-shader-lock`.
+
+At runtime, the module map can be read through `window.VOIDSTRUCK.layout`. It is a frozen list of `{ id, files, bytes }`, one entry per module, for tools and mods.
+
+### What this sets up
+
+Graphics work now has an obvious home. True black-hole gravitational lensing, for example, would be a new pass in `render/post` that bends the composited scene around a black hole's screen position. The black hole's position and mass would come from the space pass data in `render/space`. That work could be reviewed as a change to two small files, without touching the 380 kB bundle by hand. The shader lock and `build --check` catch accidental shader edits and stale builds.
+
 ## How it was made
 
 This is about the original. Voidstruck is one HTML file of 299 kB (about 114 kB compressed). It uses no game engine, no libraries and no asset files: there are no images, models or sound files to load, because there aren't any. Everything is computed while you play.

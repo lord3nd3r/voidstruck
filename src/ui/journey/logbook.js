@@ -1,0 +1,11 @@
+/**
+ * Voidstruck module: next/src/ui/journey
+ * Part: logbook (inner scope, inside the game closure)
+ * Logbook and Journey screens.
+ *
+ * Code below this header is copied verbatim into play/index.html by scripts/build.mjs,
+ * in the order listed in src/modules.json. Modules share one script scope (like the
+ * esbuild-bundled gen/* and rules/* modules), so top-level names are visible across
+ * parts; do not rename them without updating every user. Edit, then rebuild.
+ */
+It(),Jt();var Vo=8;function hu(e,t){const n=_t(`<div class="screen" hidden><div class="sheet wide"><h2>LOGBOOK</h2><div class="totals"></div><ul class="list"></ul><div class="row center"><button data-do="newer">Newer</button><span class="page"></span><button data-do="older">Older</button><button data-do="close">Close</button></div></div></div>`);e.appendChild(n);const o=n.querySelector(".totals"),s=n.querySelector(".list"),a=n.querySelector(".page"),r=n.querySelector("[data-do=newer]"),c=n.querySelector("[data-do=older]");let i=null,l=0,f=[];const d=(p,u,m,b)=>{const v=document.createElement(u);return v[$p]=m,b&&(v.className=b),p.appendChild(v),v};function h(){const p=Math.max(1,Math.ceil(f.length/Vo));l=Math.min(p-1,Math.max(0,l)),s[$p]="";for(const u of f.slice(l*Vo,l*Vo+Vo)){let m,b;try{m=jt(i.seed,u),b=$0(i.seed,m)}catch{continue}const v=document.createElement("li"),x=b.planets.filter(y=>i.log.scanned[y.id]);d(v,"b",m.name),d(v,"small",`${F0[m.type]} · ${Qt(Rn(m))} from Sol · ${x.length} of ${b.planets.length} planets scanned`);for(const y of x)d(v,"small",`${y.name} — ${Dr(y)}${y.rare?" — rare find":""}`,y.rare?"rare":"");s.appendChild(v)}a[$p]=`${l+1} / ${p}`,r.disabled=l===0,c.disabled=l>=p-1}return n[$m]("click",p=>{const u=p.target.closest("button");u&&(u.dataset.do==="close"?t():(l+=u.dataset.do==="older"?1:-1,h()))}),{open(p){i=p,l=0,f=Object.keys(p.log.visited).reverse();const u=Ja(p);o[$p]="";for(const[m,b]of[[u.jumps,"JUMPS"],[u.systems,"SYSTEMS"],[u.planets,"PLANETS SCANNED"],[u.rare,"RARE FINDS"]]){const v=d(o,"div","");d(v,"b",String(m)),d(v,"span",b)}h(),n.hidden=!1},close(){n.hidden=!0}}}

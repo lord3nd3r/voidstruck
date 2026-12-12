@@ -1,8 +1,26 @@
 # Changelog
 
-Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/voidstruck)) on top of upstream Voidstruck 1.8 (`vitaminclaude/voidstruck` @ `9a1803b`). All changes are in the single-file game at `play/index.html`.
+Changes made in this fork ([lord3nd3r/voidstruck](https://github.com/lord3nd3r/voidstruck)) on top of upstream Voidstruck 1.8 (`vitaminclaude/voidstruck` @ `9a1803b`). All changes ship in the single-file game at `play/index.html`, which since Tier 4 is built from the modules under `src/` by `node scripts/build.mjs`.
 
 ## Unreleased
+
+### Modular source tree and build (Tier 4)
+
+**Why:** The whole game lived in one minified 378 kB closure, so every renderer, audio or UI change meant editing one giant line by hand. That made graphics work, such as real black-hole lensing, risky to start.
+
+**What changed**
+- Split the inline script into **60 part files across 44 named modules** under `src/`, matching the bundled `next/src/gen/*` and `next/src/rules/*` modules:
+  - `render/space`, `render/surface`, `render/post`
+  - `render/gpu`
+  - `audio/sfx`, `audio/music`, `audio/synth`, `audio/soundtrack`, `audio/controller`
+  - `ui/hud`, `ui/title`, `ui/pause`, `ui/station`, `ui/journey`, `ui/galaxy-map`, `ui/system-map`, `ui/settings`, `ui/home`, `ui/input`
+  - `sim/*`, `core/*`, `main`, `mods`, plus the existing `gen/*` and `rules/*`
+- Moved CSS to `src/styles/main.css` and the page markup to `src/index.template.html`.
+- Added `scripts/build.mjs` (zero dependencies), which joins the parts in the order set by `src/modules.json` into the same single-file `play/index.html`. It also generates a frozen `VS_MODULE_MAP` registry, exposed read-only as `window.VOIDSTRUCK.layout`.
+- Added `scripts/verify.mjs` and `scripts/shader-lock.json`. They check that the build is deterministic and up to date, the HTML structure, the inline script parse, that every module is registered, and that no WGSL changed.
+- Parts share one script scope, as the esbuild modules did, so no closure variables, GPU device, targets, uniforms or app state crossed a new boundary.
+
+**Unchanged:** Gameplay and visuals are unchanged. Compared with `68ee871`, the inline script is byte-identical except for four additions: the generated module map, the `layout` field on `window.VOIDSTRUCK`, and four `var a=…,b=…` declarations split into separate `var` statements so the post-processing shaders could move into `render/post`. All 60 WGSL literals and all HTML and CSS outside the script are byte-identical. The Tier 1, 2 and 3 regression suites all pass against the rebuilt file.
 
 ### Custom galaxy seeds & modding hooks (`window.VOIDSTRUCK`)
 

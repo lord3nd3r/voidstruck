@@ -1,0 +1,433 @@
+{
+  "name": "voidstruck-play",
+  "output": "play/index.html",
+  "template": "src/index.template.html",
+  "style": "src/styles/main.css",
+  "iife": {
+    "open": "(()=>{",
+    "close": "})();"
+  },
+  "registryAfter": "src/core/runtime.js",
+  "modules": [
+    {
+      "id": "next/src/core/aliases",
+      "description": "Short aliases for long Web Audio / DOM method names, shared by every module."
+    },
+    {
+      "id": "next/src/rules/bases",
+      "description": "Tier 2 biome-tied base payouts (goods-based cr/jump rates, legacy re-rating)."
+    },
+    {
+      "id": "next/src/render/surface",
+      "description": "Descent raymarch + 3D surface/city renderer (Kd), procedural surface meshes, city districts, terrain heightfield readback and the adaptive descent quality governor."
+    },
+    {
+      "id": "next/src/rules/wormholes",
+      "description": "Tier 2 wormhole warp-field warnings, slingshot logging/rewards and their map/HUD drawing helpers."
+    },
+    {
+      "id": "next/src/rules/ships",
+      "description": "Tier 2 mechanical ship-class stats (thrust, hold, heat, jump range)."
+    },
+    {
+      "id": "next/src/core/runtime",
+      "description": "esbuild-style lazy module registry (l0) that the gen/* and rules/* modules register through."
+    },
+    {
+      "id": "next/src/gen/rng",
+      "description": "Deterministic hashing and mulberry-style RNG."
+    },
+    {
+      "id": "next/src/gen/names",
+      "description": "Procedural star, planet and station names."
+    },
+    {
+      "id": "next/src/gen/galaxy",
+      "description": "Galaxy density, regions, cells and star lookup."
+    },
+    {
+      "id": "next/src/gen/system",
+      "description": "Star systems, planets, moons and orbits."
+    },
+    {
+      "id": "next/src/rules/combat",
+      "description": "Raiders, shots and salvage."
+    },
+    {
+      "id": "next/src/rules/state",
+      "description": "New-game state and system entry."
+    },
+    {
+      "id": "next/src/rules/story",
+      "description": "Story beats, quests, shards, holes and endings."
+    },
+    {
+      "id": "next/src/rules/trade",
+      "description": "Market, jobs, upgrades and docking."
+    },
+    {
+      "id": "next/src/rules/things",
+      "description": "Surface things placement and noise."
+    },
+    {
+      "id": "next/src/rules/foot",
+      "description": "On-foot exploration, mining and base building."
+    },
+    {
+      "id": "next/src/rules/descent",
+      "description": "Descent/landing flight and terrain height."
+    },
+    {
+      "id": "next/src/sim/flight",
+      "description": "Ship flight physics, gravity and corona heat."
+    },
+    {
+      "id": "next/src/sim/dock",
+      "description": "Station approach and docking."
+    },
+    {
+      "id": "next/src/sim/jump",
+      "description": "Jump drive charge, targeting and arrival."
+    },
+    {
+      "id": "next/src/sim/scan",
+      "description": "Planet scanning and logbook totals."
+    },
+    {
+      "id": "next/src/sim/tick",
+      "description": "Per-tick simulation step (H1 heat/wormhole trigger, V1 tick)."
+    },
+    {
+      "id": "next/src/render/gpu",
+      "description": "WebGPU adapter/device bootstrap, the async pipeline helper (vsPipe) and the WGSL prelude (Globals struct + fullscreen vertex) shared by every pass."
+    },
+    {
+      "id": "next/src/render/space",
+      "description": "2D space renderer: starfield, nebula, suns, rings, planets and their texture bakes, ship designs and ship bake, raiders, particles and shapes, plus the space camera and the per-frame space renderer (ih)."
+    },
+    {
+      "id": "next/src/render/post",
+      "description": "Post-processing WGSL: bright pass, separable blur (bloom), final HDR composite, and the jump-warp lanes pass. Pipelines are created by the space renderer (ih) from these sources."
+    },
+    {
+      "id": "next/src/ui/input",
+      "description": "Keyboard/mouse/touch input mapping, mobile detection and the no-WebGPU page."
+    },
+    {
+      "id": "next/src/core/loop",
+      "description": "Fixed-timestep accumulator for the main loop."
+    },
+    {
+      "id": "next/src/core/save",
+      "description": "Save codec/validation (serialize, deserialize, backup import) and the localStorage save/settings store."
+    },
+    {
+      "id": "next/src/ui/settings",
+      "description": "Settings helpers and rows: text scale, volumes, mute keys, galaxy seed input, now-playing toggle, high contrast and save backup rows."
+    },
+    {
+      "id": "next/src/audio/sfx",
+      "description": "Procedural sound effects."
+    },
+    {
+      "id": "next/src/audio/music",
+      "description": "Procedural per-star music (scales, modes)."
+    },
+    {
+      "id": "next/src/audio/synth",
+      "description": "Music theory helpers and synth voices (piano, pads, bells, sub) plus the song renderer."
+    },
+    {
+      "id": "next/src/audio/soundtrack",
+      "description": "The 10 written pieces (scores and arrangement data)."
+    },
+    {
+      "id": "next/src/audio/controller",
+      "description": "Audio engine: master bus, reverb, compressor, soundtrack/star-music selection, 3 s crossfades, now-playing and mutes."
+    },
+    {
+      "id": "next/src/ui/system-map",
+      "description": "System map screen."
+    },
+    {
+      "id": "next/src/ui/hud",
+      "description": "Flight/descent HUD, prompts, toasts and minimap."
+    },
+    {
+      "id": "next/src/ui/title",
+      "description": "Ship picker, start screen and title screen."
+    },
+    {
+      "id": "next/src/ui/pause",
+      "description": "Pause menu."
+    },
+    {
+      "id": "next/src/ui/home",
+      "description": "Home (ending) screen."
+    },
+    {
+      "id": "next/src/ui/galaxy-map",
+      "description": "Galaxy map screen."
+    },
+    {
+      "id": "next/src/ui/journey",
+      "description": "Logbook and Journey screens."
+    },
+    {
+      "id": "next/src/ui/station",
+      "description": "Station market/upgrade/jobs screen."
+    },
+    {
+      "id": "next/src/main",
+      "description": "Boot: error screen, app wiring, screens, main loop (Pf)."
+    },
+    {
+      "id": "next/src/mods",
+      "description": "Tier 3 window.VOIDSTRUCK modding API, hooks and event bus."
+    }
+  ],
+  "outer": [
+    {
+      "file": "src/core/aliases.js",
+      "module": "next/src/core/aliases"
+    },
+    {
+      "file": "src/rules/bases.js",
+      "module": "next/src/rules/bases"
+    },
+    {
+      "file": "src/render/surface/districts.js",
+      "module": "next/src/render/surface"
+    },
+    {
+      "file": "src/rules/wormholes.js",
+      "module": "next/src/rules/wormholes"
+    },
+    {
+      "file": "src/rules/ships.js",
+      "module": "next/src/rules/ships"
+    }
+  ],
+  "inner": [
+    {
+      "file": "src/core/runtime.js",
+      "module": "next/src/core/runtime"
+    },
+    {
+      "file": "src/gen/rng.js",
+      "module": "next/src/gen/rng"
+    },
+    {
+      "file": "src/gen/names.js",
+      "module": "next/src/gen/names"
+    },
+    {
+      "file": "src/gen/galaxy.js",
+      "module": "next/src/gen/galaxy"
+    },
+    {
+      "file": "src/gen/system.js",
+      "module": "next/src/gen/system"
+    },
+    {
+      "file": "src/rules/combat.js",
+      "module": "next/src/rules/combat"
+    },
+    {
+      "file": "src/rules/state.js",
+      "module": "next/src/rules/state"
+    },
+    {
+      "file": "src/rules/story.js",
+      "module": "next/src/rules/story"
+    },
+    {
+      "file": "src/rules/trade.js",
+      "module": "next/src/rules/trade"
+    },
+    {
+      "file": "src/rules/things.js",
+      "module": "next/src/rules/things"
+    },
+    {
+      "file": "src/rules/foot.js",
+      "module": "next/src/rules/foot"
+    },
+    {
+      "file": "src/rules/descent.js",
+      "module": "next/src/rules/descent"
+    },
+    {
+      "file": "src/sim/flight.js",
+      "module": "next/src/sim/flight"
+    },
+    {
+      "file": "src/sim/dock.js",
+      "module": "next/src/sim/dock"
+    },
+    {
+      "file": "src/sim/jump.js",
+      "module": "next/src/sim/jump"
+    },
+    {
+      "file": "src/sim/scan.js",
+      "module": "next/src/sim/scan"
+    },
+    {
+      "file": "src/sim/tick.js",
+      "module": "next/src/sim/tick"
+    },
+    {
+      "file": "src/render/gpu/device.js",
+      "module": "next/src/render/gpu"
+    },
+    {
+      "file": "src/render/gpu/prelude.js",
+      "module": "next/src/render/gpu"
+    },
+    {
+      "file": "src/render/space/shaders-bodies.js",
+      "module": "next/src/render/space"
+    },
+    {
+      "file": "src/render/surface/shaders.js",
+      "module": "next/src/render/surface"
+    },
+    {
+      "file": "src/render/space/shaders-sky.js",
+      "module": "next/src/render/space"
+    },
+    {
+      "file": "src/render/post/shaders-bloom.js",
+      "module": "next/src/render/post"
+    },
+    {
+      "file": "src/render/space/shaders-shapes.js",
+      "module": "next/src/render/space"
+    },
+    {
+      "file": "src/render/post/shaders-warp.js",
+      "module": "next/src/render/post"
+    },
+    {
+      "file": "src/render/surface/meshes.js",
+      "module": "next/src/render/surface"
+    },
+    {
+      "file": "src/render/space/ships.js",
+      "module": "next/src/render/space"
+    },
+    {
+      "file": "src/render/surface/renderer.js",
+      "module": "next/src/render/surface"
+    },
+    {
+      "file": "src/render/space/planets.js",
+      "module": "next/src/render/space"
+    },
+    {
+      "file": "src/render/space/renderer.js",
+      "module": "next/src/render/space"
+    },
+    {
+      "file": "src/render/space/camera.js",
+      "module": "next/src/render/space"
+    },
+    {
+      "file": "src/ui/input.js",
+      "module": "next/src/ui/input"
+    },
+    {
+      "file": "src/core/loop.js",
+      "module": "next/src/core/loop"
+    },
+    {
+      "file": "src/render/surface/governor.js",
+      "module": "next/src/render/surface"
+    },
+    {
+      "file": "src/core/save/codec.js",
+      "module": "next/src/core/save"
+    },
+    {
+      "file": "src/ui/settings/helpers.js",
+      "module": "next/src/ui/settings"
+    },
+    {
+      "file": "src/core/save/store.js",
+      "module": "next/src/core/save"
+    },
+    {
+      "file": "src/audio/sfx.js",
+      "module": "next/src/audio/sfx"
+    },
+    {
+      "file": "src/audio/music.js",
+      "module": "next/src/audio/music"
+    },
+    {
+      "file": "src/audio/synth.js",
+      "module": "next/src/audio/synth"
+    },
+    {
+      "file": "src/audio/soundtrack.js",
+      "module": "next/src/audio/soundtrack"
+    },
+    {
+      "file": "src/audio/controller.js",
+      "module": "next/src/audio/controller"
+    },
+    {
+      "file": "src/ui/system-map.js",
+      "module": "next/src/ui/system-map"
+    },
+    {
+      "file": "src/ui/hud.js",
+      "module": "next/src/ui/hud"
+    },
+    {
+      "file": "src/ui/title/start.js",
+      "module": "next/src/ui/title"
+    },
+    {
+      "file": "src/ui/settings/rows.js",
+      "module": "next/src/ui/settings"
+    },
+    {
+      "file": "src/ui/title/title.js",
+      "module": "next/src/ui/title"
+    },
+    {
+      "file": "src/ui/pause.js",
+      "module": "next/src/ui/pause"
+    },
+    {
+      "file": "src/ui/home.js",
+      "module": "next/src/ui/home"
+    },
+    {
+      "file": "src/ui/galaxy-map.js",
+      "module": "next/src/ui/galaxy-map"
+    },
+    {
+      "file": "src/ui/journey/logbook.js",
+      "module": "next/src/ui/journey"
+    },
+    {
+      "file": "src/ui/journey/journey.js",
+      "module": "next/src/ui/journey"
+    },
+    {
+      "file": "src/ui/station.js",
+      "module": "next/src/ui/station"
+    },
+    {
+      "file": "src/main.js",
+      "module": "next/src/main"
+    },
+    {
+      "file": "src/mods.js",
+      "module": "next/src/mods"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+/**
+ * Voidstruck module: next/src/render/post
+ * Part: shaders-bloom (inner scope, inside the game closure)
+ * Post-processing WGSL: bright pass, separable blur (bloom), final HDR composite, and the jump-warp lanes pass. Pipelines are created by the space renderer (ih) from these sources.
+ *
+ * Code below this header is copied verbatim into play/index.html by scripts/build.mjs,
+ * in the order listed in src/modules.json. Modules share one script scope (like the
+ * esbuild-bundled gen/* and rules/* modules), so top-level names are visible across
+ * parts; do not rename them without updating every user. Edit, then rebuild.
+ */
+var pd=g0+"@group(0)@binding(0)var src:texture_2d<f32>;@group(0)@binding(1)var samp:sampler;@fragment fn fs(@builtin(position)pos:vec4f)->@location(0)vec4f{let size=vec2f(textureDimensions(src));let uv=pos.xy*4./size;let o=1./size;var c=textureSampleLevel(src,samp,uv+vec2f(-o.x,-o.y),0.).rgb+textureSampleLevel(src,samp,uv+vec2f(o.x,-o.y),0.).rgb+textureSampleLevel(src,samp,uv+vec2f(-o.x,o.y),0.).rgb+textureSampleLevel(src,samp,uv+vec2f(o.x,o.y),0.).rgb;c=clamp(c*.25,vec3f(),vec3f(32.));let l=max(c.r,max(c.g,c.b));let t=clamp((l-.7)/.6,0.,1.);return vec4f(c*t*t*(3.-2.*t),1.);}",md=g0+"@group(0)@binding(0)var src:texture_2d<f32>;@group(0)@binding(1)var samp:sampler;@group(0)@binding(2)var<uniform>dir:vec4f;@fragment fn fs(@builtin(position)pos:vec4f)->@location(0)vec4f{let size=vec2f(textureDimensions(src));let uv=pos.xy/size;let d=dir.xy/size;var c=textureSampleLevel(src,samp,uv,0.).rgb*.2270270;c+=(textureSampleLevel(src,samp,uv+d*1.3846154,0.).rgb+textureSampleLevel(src,samp,uv-d*1.3846154,0.).rgb)*.3162162;c+=(textureSampleLevel(src,samp,uv+d*3.2307692,0.).rgb+textureSampleLevel(src,samp,uv-d*3.2307692,0.).rgb)*.0702703;return vec4f(c,1.);}",yd=n0+g0+"@group(1)@binding(0)var scene:texture_2d<f32>;@group(1)@binding(1)var glow:texture_2d<f32>;@group(1)@binding(2)var samp:sampler;@fragment fn fs(@builtin(position)pos:vec4f)->@location(0)vec4f{let uv=pos.xy/G.pad.xy;var c=textureSampleLevel(scene,samp,uv,0.).rgb;c+=textureSampleLevel(glow,samp,uv,0.).rgb*.8;let l=max(c.r,max(c.g,c.b));c=mix(c,1.-exp(-c*1.15),ss(.85,1.8,l));let q=uv-.5;c*=1.-dot(q,q)*.35;c+=vec3f(.35,.6,1.)*G.fx.y*G.fx.y*dot(q,q)*1.6;c+=vec3f(1.,.97,.92)*G.fx.w;return vec4f(c,1.);}";
